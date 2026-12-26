@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+# The "key" in the extension manifest is a public key. Chrome derives the extension id from it.
+[[allowlists]]
+description = "public key of the extension"
+condition = "AND"
+paths = ['''(^|/)extension/(files/)?manifest\.json$''']
+regexTarget = "line"
+regexes = ['''"key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A''']

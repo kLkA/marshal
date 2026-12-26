@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>marshal</title>
+  </head>
+  <body>
+    <form id="form">
+      <p>
+        <label for="name">Name of this browser profile for <code>marshal --profile</code></label><br>
+        <input id="name" type="text" maxlength="64" autocomplete="off">
+        <button type="submit">Save</button>
+        <output id="saved"></output>
+      </p>
+    </form>
+    <p>
+      Id of this profile: <code id="instance"></code>
+      <button id="new-instance" type="button">Make a new id</button><br>
+      Needed only when this profile is a copy of another one. Commands that use the old id must change.
+    </p>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

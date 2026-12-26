@@ -1,0 +1,48 @@
+name: Something does not work
+description: A command, a function or a document is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Remove private data first:** every address and title of a page, name of a profile and path with your name. An issue is public, and an edit does not remove the old text.
+        Report a security problem [in private](https://github.com/kLkA/marshal/security/advisories/new), as [SECURITY.md](https://github.com/kLkA/marshal/blob/main/SECURITY.md) says.
+  - type: textarea
+    id: version
+    attributes:
+      label: 'Version'
+      description: 'What `marshal version` prints, and the name and version of the browser.'
+      placeholder: 'marshal v0.0.1, commit 1234567, go1.27, darwin/arm64; Chrome 140'
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: 'The command'
+      placeholder: 'marshal sync --dry-run'
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: 'What happened'
+      description: 'The whole output, with the error.'
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 'What you expected'
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: 'Output of marshal doctor'
+      description: 'What `marshal doctor` prints.'
+      render: text
+    validations:
+      required: false

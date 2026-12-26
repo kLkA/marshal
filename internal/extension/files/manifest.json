@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "marshal",
+  "version": "0.0.1",
+  "description": "Executes the tab commands of the marshal command-line tool.",
+  "minimum_chrome_version": "120",
+  "incognito": "not_allowed",
+  "externally_connectable": { "ids": ["nlnpomfbfilnajimlcfmnleanckhfnfc"] },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlWQdXC4b6Iyp3Y5qprxah+XtHnGWCAwf6sA+jH5MYb2qcC2WfBmCccSYJTWUYndKTuwekT0y8+Kv5gIdo25Pnu+MGKgRHXqswAVgt5CZQs3AH92LAXqkHJgBOSmGJTgQQab3u5i+xF80kTa1C/0Z46j/gReEzV2Q3yC09Dh8XmhWhzwh/DugfoFyjbrKxtrehGqau+NgbMBJfgh54Rcu841d0r6YYqoM1i6tusOLbl4tM7sRJpYdg8KnOCkw4Ez/iwxqrKN2Bp6OsFPmKft4+LBxSUR459W3FV4jVt3AfkPN/1N06JjXx7BXxxYB6JSnZeIO62CSXQZuN/PI1brICQIDAQAB",
+  "permissions": ["tabs", "tabGroups", "nativeMessaging", "alarms", "storage"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

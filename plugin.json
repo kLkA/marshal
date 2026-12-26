@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "marshal",
+  "version": "0.0.1",
+  "description": "Control the tabs and tab groups of Chrome with the marshal command: open, group, tidy, reload and close tabs. Needs the marshal program.",
+  "author": {
+    "name": "kLkA",
+    "url": "https://github.com/kLkA"
+  },
+  "homepage": "https://github.com/kLkA/marshal",
+  "repository": "https://github.com/kLkA/marshal",
+  "license": "MIT",
+  "keywords": [
+    "chrome",
+    "tabs",
+    "tab-groups",
+    "browser"
+  ]
+}

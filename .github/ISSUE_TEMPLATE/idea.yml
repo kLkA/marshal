@@ -1,0 +1,17 @@
+name: An idea
+description: Something that you cannot do now
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What do you want to reach? Leave out private data.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do now
+    validations:
+      required: true

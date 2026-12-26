@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 290" role="img" aria-label="A tab strip before and after marshal sync">
+<style>text{font-family:-apple-system,Helvetica,Arial,sans-serif;fill:#202124}.l{font-size:15px;font-weight:600}.h{font-size:11px;font-weight:600}.p{font-size:10.5px;fill:#5f6368}.g{font-size:12px;font-weight:600;fill:#fff;text-anchor:middle}.c{font-family:Menlo,monospace;font-size:14px}</style>
+<rect width="1000" height="290" rx="12" fill="#f8f9fa" stroke="#dadce0"/>
+<text x="20" y="34" class="l">Before: 8 tabs, one page is open twice</text>
+<rect x="20" y="46" width="960" height="54" rx="8" fill="#dee3ea"/>
+<rect x="30" y="55" width="112" height="36" rx="6" fill="#ffffff"/>
+<text x="39" y="70" class="h">docs</text><text x="39" y="84" class="p">guide/install</text>
+<rect x="148" y="55" width="112" height="36" rx="6" fill="#ffffff"/>
+<text x="157" y="70" class="h">code</text><text x="157" y="84" class="p">site/pull/12</text>
+<rect x="266" y="55" width="112" height="36" rx="6" fill="#ffffff"/>
+<text x="275" y="70" class="h">news</text><text x="275" y="84" class="p">today</text>
+<rect x="384" y="55" width="112" height="36" rx="6" fill="#ffffff"/>
+<text x="393" y="70" class="h">ci</text><text x="393" y="84" class="p">site/runs/481</text>
+<rect x="502" y="55" width="112" height="36" rx="6" fill="#fce8e6" stroke="#d93025" stroke-dasharray="4 3"/>
+<text x="511" y="70" class="h">code</text><text x="511" y="84" class="p">site/pull/12</text>
+<rect x="620" y="55" width="112" height="36" rx="6" fill="#ffffff"/>
+<text x="629" y="70" class="h">mail</text><text x="629" y="84" class="p">inbox</text>
+<rect x="738" y="55" width="112" height="36" rx="6" fill="#ffffff"/>
+<text x="747" y="70" class="h">docs</text><text x="747" y="84" class="p">api/tabs</text>
+<rect x="856" y="55" width="112" height="36" rx="6" fill="#ffffff"/>
+<text x="865" y="70" class="h">code</text><text x="865" y="84" class="p">api/pull/7</text>
+<text x="20" y="140" class="c">$ marshal sync</text><text x="20" y="162" class="c">closed 1, grouped 6, moved 4</text>
+<text x="20" y="204" class="l">After: the duplicate is closed, the tabs stand in groups</text>
+<rect x="20" y="216" width="960" height="54" rx="8" fill="#dee3ea"/>
+<rect x="30" y="232" width="48" height="22" rx="6" fill="#d93025"/><text x="54" y="247" class="g">Mail</text><rect x="30" y="264" width="54" height="3" rx="1.5" fill="#d93025"/>
+<rect x="82" y="225" width="93" height="36" rx="6" fill="#ffffff"/>
+<text x="91" y="240" class="h">mail</text><text x="91" y="254" class="p">inbox</text>
+<rect x="82" y="264" width="93" height="3" rx="1.5" fill="#d93025"/>
+<rect x="183" y="232" width="70" height="22" rx="6" fill="#1a73e8"/><text x="218" y="247" class="g">Reviews</text><rect x="183" y="264" width="76" height="3" rx="1.5" fill="#1a73e8"/>
+<rect x="257" y="225" width="93" height="36" rx="6" fill="#ffffff"/>
+<text x="266" y="240" class="h">code</text><text x="266" y="254" class="p">site/pull/12</text>
+<rect x="257" y="264" width="93" height="3" rx="1.5" fill="#1a73e8"/>
+<rect x="354" y="225" width="93" height="36" rx="6" fill="#ffffff"/>
+<text x="363" y="240" class="h">code</text><text x="363" y="254" class="p">api/pull/7</text>
+<rect x="354" y="264" width="93" height="3" rx="1.5" fill="#1a73e8"/>
+<rect x="455" y="232" width="62" height="22" rx="6" fill="#e8a600"/><text x="486" y="247" class="g">Builds</text><rect x="455" y="264" width="68" height="3" rx="1.5" fill="#e8a600"/>
+<rect x="522" y="225" width="93" height="36" rx="6" fill="#ffffff"/>
+<text x="531" y="240" class="h">ci</text><text x="531" y="254" class="p">site/runs/481</text>
+<rect x="522" y="264" width="93" height="3" rx="1.5" fill="#e8a600"/>
+<rect x="623" y="232" width="48" height="22" rx="6" fill="#188038"/><text x="647" y="247" class="g">Docs</text><rect x="623" y="264" width="54" height="3" rx="1.5" fill="#188038"/>
+<rect x="675" y="225" width="93" height="36" rx="6" fill="#ffffff"/>
+<text x="684" y="240" class="h">docs</text><text x="684" y="254" class="p">guide/install</text>
+<rect x="675" y="264" width="93" height="3" rx="1.5" fill="#188038"/>
+<rect x="772" y="225" width="93" height="36" rx="6" fill="#ffffff"/>
+<text x="781" y="240" class="h">docs</text><text x="781" y="254" class="p">api/tabs</text>
+<rect x="772" y="264" width="93" height="3" rx="1.5" fill="#188038"/>
+<rect x="873" y="225" width="93" height="36" rx="6" fill="#ffffff"/>
+<text x="882" y="240" class="h">news</text><text x="882" y="254" class="p">today</text>
+</svg>

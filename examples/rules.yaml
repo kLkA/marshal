@@ -1,0 +1,31 @@
+# Example rules for `marshal sync`.
+# Copy this file to ~/.config/marshal/rules.yaml and change it.
+
+# No command touches a group whose title starts with one of these prefixes.
+protected:
+  - "keep:"
+
+# The first rule that matches a tab takes it. The groups stand in the tab strip in this order.
+# A mask is host/path without https://. "*" is one path segment, "**" is any number of segments.
+groups:
+  - name: Mail
+    color: red
+    match:
+      - "mail.example.com/**"
+
+  - name: Reviews
+    color: blue
+    match:
+      - "code.example.com/*/*/pull/**"
+
+  - name: Builds
+    color: yellow
+    match:
+      - "ci.example.com/**"
+      - "code.example.com/*/*/actions/**"
+
+  - name: Docs
+    color: green
+    match:
+      - "docs.example.com/**"
+      - "*.docs.example.org/**"

@@ -1,0 +1,51 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Format
+        run: test -z "$(gofmt -l .)"
+      - name: install the shells
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh fish
+      - name: Vet and test
+        run: make test
+        env:
+          REQUIRE_SHELLS: ${{ runner.os == 'Linux' && '1' || '' }}
+      - name: Build
+        run: make build
+      - name: The code builds on Windows, where the program says that it does not work
+        run: GOOS=windows go vet ./...
+      - name: Fuzz the frames and the masks
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          go test -run '^$' -fuzz FuzzReadFrame -fuzztime 20s ./internal/host
+          go test -run '^$' -fuzz FuzzMask -fuzztime 20s ./rules
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: make test-extension

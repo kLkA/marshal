@@ -1,0 +1,310 @@
+[
+  {
+    "name": "open makes a new group in the named window",
+    "before": {"1": [1], "2": [2]},
+    "steps": [
+      {"kind": "open", "window_id": 2, "group_id": -1, "index": 0, "url": "https://example.com/new", "title": "Work", "color": "red"}
+    ],
+    "after": {"1": [1], "2": [2, {"group": 2000, "title": "Work", "tabs": [1000]}]}
+  },
+  {
+    "name": "open without a title makes a tab without a group at the end",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}], "2": [4]},
+    "steps": [
+      {"kind": "open", "window_id": 1, "group_id": -1, "index": 0, "url": "https://example.com/new"}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 1000], "2": [4]}
+  },
+  {
+    "name": "open uses the group with the id, not the first one with the title",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}], "2": [3, {"group": 8, "title": "Work", "tabs": [4]}]},
+    "steps": [
+      {"kind": "open", "window_id": 2, "group_id": 8, "index": 0, "url": "https://example.com/new"}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}], "2": [3, {"group": 8, "title": "Work", "tabs": [4, 1000]}]}
+  },
+  {
+    "name": "open goes into the group that an earlier step made, although another one has the title",
+    "before": {"1": [1, 2], "2": [3, {"group": 7, "title": "Work", "tabs": [4]}]},
+    "steps": [
+      {"kind": "group", "window_id": 1, "group_id": -1, "tab_ids": [1], "index": 0, "title": "Work", "color": "blue"},
+      {"kind": "open", "window_id": 1, "group_id": -2, "index": 0, "url": "https://example.com/new"}
+    ],
+    "after": {"1": [{"group": 2000, "title": "Work", "tabs": [1, 1000]}, 2], "2": [3, {"group": 7, "title": "Work", "tabs": [4]}]}
+  },
+  {
+    "name": "two opens share the new group",
+    "before": {"1": [1, 2]},
+    "steps": [
+      {"kind": "open", "window_id": 1, "group_id": -1, "index": 0, "url": "https://example.com/new", "title": "Work", "color": "red"},
+      {"kind": "open", "window_id": 1, "group_id": -2, "index": 0, "url": "https://example.com/new"}
+    ],
+    "after": {"1": [1, 2, {"group": 2000, "title": "Work", "tabs": [1000, 1001]}]}
+  },
+  {
+    "name": "open without a group makes a second group with the same title",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}]},
+    "steps": [
+      {"kind": "open", "window_id": 1, "group_id": -1, "index": 0, "url": "https://example.com/new", "title": "Work", "color": "red"}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}, {"group": 2000, "title": "Work", "tabs": [1000]}]}
+  },
+  {
+    "name": "open adds a tab at the end of a group in the middle",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "open", "window_id": 1, "group_id": 7, "index": 0, "url": "https://example.com/new"}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3, 1000]}, 4]}
+  },
+  {
+    "name": "a tab from the right joins a group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "group", "window_id": 0, "group_id": 7, "tab_ids": [4], "index": 0}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3, 4]}]}
+  },
+  {
+    "name": "a tab from the left joins a group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "group", "window_id": 0, "group_id": 7, "tab_ids": [1], "index": 0}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [1, 2, 3]}, 4]}
+  },
+  {
+    "name": "tabs from both sides join a group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "group", "window_id": 0, "group_id": 7, "tab_ids": [4, 1], "index": 0}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [1, 2, 3, 4]}]}
+  },
+  {
+    "name": "a tab of another window joins a group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}, 3], "2": [4, 5]},
+    "steps": [
+      {"kind": "group", "window_id": 0, "group_id": 7, "tab_ids": [4], "index": 0}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 4]}, 3], "2": [5]}
+  },
+  {
+    "name": "a new group stands where its first tab was",
+    "before": {"1": [1, 2, 3, 4]},
+    "steps": [
+      {"kind": "group", "window_id": 1, "group_id": -1, "tab_ids": [4, 2], "index": 0, "title": "New", "color": "blue"}
+    ],
+    "after": {"1": [1, {"group": 2000, "title": "New", "tabs": [2, 4]}, 3]}
+  },
+  {
+    "name": "a new group takes a tab out of the middle of a group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3, 4]}, 5]},
+    "steps": [
+      {"kind": "group", "window_id": 1, "group_id": -1, "tab_ids": [3], "index": 0, "title": "New", "color": "blue"}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 4]}, {"group": 2000, "title": "New", "tabs": [3]}, 5]}
+  },
+  {
+    "name": "a new group with a tab of another window",
+    "before": {"1": [1, 2], "2": [3, 4]},
+    "steps": [
+      {"kind": "group", "window_id": 1, "group_id": -1, "tab_ids": [1, 3], "index": 0, "title": "New", "color": "blue"}
+    ],
+    "after": {"1": [{"group": 2000, "title": "New", "tabs": [1, 3]}, 2], "2": [4]}
+  },
+  {
+    "name": "a tab moved between two tabs of a group joins it",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [4], "index": 2}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 4, 3]}]}
+  },
+  {
+    "name": "a tab moved from the left between two tabs of a group joins it",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [1], "index": 1}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [2, 1, 3]}, 4]}
+  },
+  {
+    "name": "a tab moved to the left edge of a group stays out",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [4], "index": 1}
+    ],
+    "after": {"1": [1, 4, {"group": 7, "title": "Work", "tabs": [2, 3]}]}
+  },
+  {
+    "name": "a tab moved to the right edge of a group stays out",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [1], "index": 2}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [2, 3]}, 1, 4]}
+  },
+  {
+    "name": "a tab moved between two groups stays out",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}, {"group": 8, "title": "Docs", "tabs": [3]}]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [1], "index": 1}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [2]}, 1, {"group": 8, "title": "Docs", "tabs": [3]}]}
+  },
+  {
+    "name": "a tab moved away leaves its group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4, 5]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [2], "index": 4}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [3]}, 4, 5, 2]}
+  },
+  {
+    "name": "a tab moved inside its group stays in",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3, 4]}, 5]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [2], "index": 3}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [3, 4, 2]}, 5]}
+  },
+  {
+    "name": "a tab moved one place out of its group",
+    "before": {"1": [1, 2, {"group": 7, "title": "Work", "tabs": [3, 4]}, 5]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [3], "index": 1}
+    ],
+    "after": {"1": [1, 3, 2, {"group": 7, "title": "Work", "tabs": [4]}, 5]}
+  },
+  {
+    "name": "a tab moved over the edge of its group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [2], "index": 3}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [3]}, 4, 2]}
+  },
+  {
+    "name": "the only tab of a group moves with its group",
+    "before": {"1": [1, 2, {"group": 7, "title": "Work", "tabs": [3]}]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [3], "index": 0}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [3]}, 1, 2]}
+  },
+  {
+    "name": "a tab is not moved before the pinned tabs",
+    "before": {"1": [{"pinned": 1}, {"pinned": 2}, 3, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [4], "index": 0}
+    ],
+    "after": {"1": [{"pinned": 1}, {"pinned": 2}, 4, 3]}
+  },
+  {
+    "name": "a pinned tab is not moved behind the pinned tabs",
+    "before": {"1": [{"pinned": 1}, {"pinned": 2}, 3, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 0, "group_id": -1, "tab_ids": [1], "index": 3}
+    ],
+    "after": {"1": [{"pinned": 2}, {"pinned": 1}, 3, 4]}
+  },
+  {
+    "name": "a tab moves to the end of another window",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}], "2": [3, 4]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 1, "group_id": -1, "tab_ids": [3], "index": -1}
+    ],
+    "after": {"1": [1, {"group": 7, "title": "Work", "tabs": [2]}, 3], "2": [4]}
+  },
+  {
+    "name": "a tab of a group moves to another window",
+    "before": {"1": [1], "2": [3, {"group": 7, "title": "Work", "tabs": [4, 5]}]},
+    "steps": [
+      {"kind": "move_tab", "window_id": 1, "group_id": -1, "tab_ids": [4], "index": -1}
+    ],
+    "after": {"1": [1, 4], "2": [3, {"group": 7, "title": "Work", "tabs": [5]}]}
+  },
+  {
+    "name": "a group moves to the end",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}, 4]},
+    "steps": [
+      {"kind": "move_group", "window_id": 0, "group_id": 7, "index": -1}
+    ],
+    "after": {"1": [1, 4, {"group": 7, "title": "Work", "tabs": [2, 3]}]}
+  },
+  {
+    "name": "a group moves to the left",
+    "before": {"1": [1, 2, {"group": 7, "title": "Work", "tabs": [3, 4]}]},
+    "steps": [
+      {"kind": "move_group", "window_id": 0, "group_id": 7, "index": 0}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [3, 4]}, 1, 2]}
+  },
+  {
+    "name": "a new group moves in the same request",
+    "before": {"1": [1, 2, 3]},
+    "steps": [
+      {"kind": "group", "window_id": 1, "group_id": -1, "tab_ids": [3], "index": 0, "title": "New", "color": "blue"},
+      {"kind": "move_group", "window_id": 0, "group_id": -2, "index": 0}
+    ],
+    "after": {"1": [{"group": 2000, "title": "New", "tabs": [3]}, 1, 2]}
+  },
+  {
+    "name": "the second step names the group of the first one",
+    "before": {"1": [1, 2, 3]},
+    "steps": [
+      {"kind": "group", "window_id": 1, "group_id": -1, "tab_ids": [3], "index": 0, "title": "New", "color": "blue"},
+      {"kind": "group", "window_id": 1, "group_id": -1, "tab_ids": [2], "index": 0, "title": "Newer", "color": "blue"},
+      {"kind": "move_group", "window_id": 0, "group_id": -2, "index": 0}
+    ],
+    "after": {"1": [{"group": 2000, "title": "New", "tabs": [3]}, 1, {"group": 2001, "title": "Newer", "tabs": [2]}]}
+  },
+  {
+    "name": "a closed tab leaves its group",
+    "before": {"1": [1, {"group": 7, "title": "Work", "tabs": [2, 3]}]},
+    "steps": [
+      {"kind": "close", "window_id": 0, "group_id": -1, "tab_ids": [1, 2], "index": 0}
+    ],
+    "after": {"1": [{"group": 7, "title": "Work", "tabs": [3]}]}
+  },
+  {
+    "name": "an unpinned tab stands behind the pinned tabs",
+    "before": {"1": [{"pinned": 1}, {"pinned": 2}, 3]},
+    "steps": [
+      {"kind": "unpin", "window_id": 0, "group_id": -1, "tab_ids": [1], "index": 0}
+    ],
+    "after": {"1": [{"pinned": 2}, 1, 3]}
+  },
+  {
+    "name": "a step with an unknown tab changes nothing",
+    "before": {"1": [1, 2, 3]},
+    "steps": [
+      {"kind": "close", "window_id": 0, "group_id": -1, "tab_ids": [1], "index": 0},
+      {"kind": "close", "window_id": 0, "group_id": -1, "tab_ids": [2, 99], "index": 0},
+      {"kind": "close", "window_id": 0, "group_id": -1, "tab_ids": [3], "index": 0}
+    ],
+    "after": {"1": [2, 3]},
+    "error": {"done": 1, "opened": []}
+  },
+  {
+    "name": "a failure keeps the ids of the opened tabs",
+    "before": {"1": [1]},
+    "steps": [
+      {"kind": "open", "window_id": 1, "group_id": -1, "index": 0, "url": "https://example.com/new", "title": "Work", "color": "red"},
+      {"kind": "close", "window_id": 0, "group_id": -1, "tab_ids": [99], "index": 0}
+    ],
+    "after": {"1": [1, {"group": 2000, "title": "Work", "tabs": [1000]}]},
+    "error": {"done": 1, "opened": [{"step": 0, "tab_id": 1000}]}
+  },
+  {
+    "name": "a step that names a step without a group fails",
+    "before": {"1": [1, 2]},
+    "steps": [
+      {"kind": "close", "window_id": 0, "group_id": -1, "tab_ids": [2], "index": 0},
+      {"kind": "open", "window_id": 1, "group_id": -2, "index": 0, "url": "https://example.com/new"}
+    ],
+    "after": {"1": [1]},
+    "error": {"done": 1, "opened": []}
+  }
+]
