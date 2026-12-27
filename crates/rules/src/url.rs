@@ -92,11 +92,11 @@ fn decode_host(scheme: &str, host: &str) -> Option<Vec<u8>> {
             }
             let name = &host[1..end];
             let zone = name.find("%25").unwrap_or(name.len());
-            let mut inside = decode(name[..zone].as_bytes(), Place::Host)?;
+            let mut inside = decode(&name.as_bytes()[..zone], Place::Host)?;
             let address = std::str::from_utf8(&inside).ok()?;
             address.parse::<Ipv6Addr>().ok()?;
             if zone < name.len() {
-                let zone = decode(name[zone..].as_bytes(), Place::Zone)?;
+                let zone = decode(&name.as_bytes()[zone..], Place::Zone)?;
                 if zone.len() < 2 {
                     return None;
                 }

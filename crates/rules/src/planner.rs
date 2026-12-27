@@ -180,7 +180,8 @@ impl<'a> Planner<'a> {
             if id == target {
                 continue;
             }
-            for tab in self.strip.window(id).to_vec() {
+            let tabs = self.strip.window(id).to_vec();
+            for tab in tabs {
                 if tab.pinned || tab.group_id != NO_GROUP || !open.insert(page_of(&tab.url).to_string()) {
                     continue;
                 }
