@@ -32,7 +32,7 @@ cleanup() {
 without_program() {
 	fail "there is no program for $1." \
 		"The releases have programs for macOS and Linux, on arm64 and x86_64." \
-		"For another processor, build it with Rust: https://github.com/kLkA/marshal#build-with-rust"
+		"For another processor, build it with Rust: https://github.com/kLkA/marshal/blob/main/docs/guide.md#building-with-rust"
 }
 
 find_target() {

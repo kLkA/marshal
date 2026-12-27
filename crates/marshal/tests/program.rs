@@ -86,7 +86,6 @@ fn browsers_of(machine: &Machine, section: &str, commands: &[Transcript]) -> Vec
 #[test]
 fn the_use_cases_show_the_real_output() {
     let page = read_repository("docs/use-cases.md");
-    let readme = read_repository("README.md");
     let folder = Path::new(PROGRAM).parent().unwrap().display().to_string();
     let path = format!("{folder}:{}", std::env::var("PATH").unwrap());
     let sections: Vec<&str> = page.split("\n## ").skip(1).collect();
@@ -108,10 +107,8 @@ fn the_use_cases_show_the_real_output() {
         }
 
         let anchor = format!("#{})", title.to_lowercase().replace(' ', "-"));
-        assert!(readme.contains(&format!("(docs/use-cases.md{anchor}")), "the README has no link to {title:?}");
         assert!(page.contains(&format!("({anchor}")), "the list at the top has no link to {title:?}");
     }
-    assert_eq!(readme.matches("(docs/use-cases.md#").count(), sections.len());
 }
 
 #[test]

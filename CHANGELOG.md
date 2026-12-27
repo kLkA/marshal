@@ -15,7 +15,7 @@ and a command and a host of older versions and of 0.0.3 work together.
   control your terminal with its title any more.
 - The text of an error in the YAML or JSON syntax is another one. The line in the file and the exit code are the same.
 - `install` replaces each file in one step, so the browser never reads half of a file.
-- To update: run the line of the [installation](README.md#install), then `marshal install`, and click the reload button of `marshal` in
+- To update: run the line of the [installation](README.md#installation), then `marshal install`, and click the reload button of `marshal` in
   `chrome://extensions`.
 
 ## 0.0.2 - 2026-12-27

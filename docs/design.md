@@ -184,7 +184,7 @@ a rule moves to the group of the rule. Two groups with the title of one rule in 
   model of the tab strip, written apart from the one of the program.
 - The host runs in the tests over a temporary socket with a fake extension.
 - `test/compare` runs two builds of the program, with the real `background.js` over a fake browser interface, and compares everything that can be seen.
-- The commands run against a fake browser, which is the model of the tab strip behind the messages. The commands of the README run in the same way, and their output is compared.
+- The commands run against a fake browser, which is the model of the tab strip behind the messages. The commands of the README and the guide run in the same way, and their output is compared.
 - `docs/use-cases.md` runs in a shell with the real program, a real host and a fake browser behind it.
 - The extension runs in Node.js with a fake `chrome` object.
 - Two tests start a real browser with its own home folder. One goes the whole way: install, connect, change tabs, sync, a

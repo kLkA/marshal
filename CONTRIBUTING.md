@@ -39,7 +39,7 @@ installed, this needs `--force`, and the browser then starts `target/fast/marsha
 - A change has a test that fails without it.
 - The tests of the completion ask bash, zsh and fish, and skip a shell that is not installed. `REQUIRE_SHELLS=1` makes that a
   failure, as in CI.
-- The tests run the commands of the README and of the pages in `docs` and compare the output. Change both together.
+- The tests run the commands of the README, the guide and the other pages in `docs` and compare the output. Change both together.
 - Decisions belong into the program. The extension only reads the tabs and executes steps.
 - A new kind of step needs the extension, `crates/rules/src/strip.rs` (the model of the tab strip), `test/fake_browser.mjs` and cases
   in `test/strip_cases.json`. Take the expected result from the test with a real browser: the guard is only as right

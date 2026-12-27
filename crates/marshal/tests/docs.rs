@@ -10,7 +10,7 @@ use marshal_testing::{read_repository, tabs_of, FakeBrowser, FakeTransport, Temp
 use std::fs;
 
 const DOCS_HOME: &str = "/home/ada";
-/// The end of the step of the README that makes the first rules file.
+/// The end of the line that makes the first rules file.
 const COPY_RULES: &str = "main/examples/rules.yaml -o ~/.config/marshal/rules.yaml";
 
 /// Returns the code blocks of these languages. A block in a list loses its indentation.
@@ -104,7 +104,7 @@ fn arguments(line: &str) -> Vec<String> {
 #[test]
 fn the_pages_show_the_real_output() {
     let mut commands = 0;
-    for path in ["README.md", "docs/commands.md", "docs/rules.md"] {
+    for path in ["README.md", "docs/guide.md", "docs/commands.md", "docs/rules.md"] {
         let page = read_repository(path);
         let computer = Computer::new();
         if page.contains(COPY_RULES) {
@@ -131,6 +131,7 @@ fn the_commands_of_the_pages_work() {
     let mut commands = 0;
     for path in [
         "README.md",
+        "docs/guide.md",
         "docs/commands.md",
         "docs/rules.md",
         "docs/library.md",
@@ -171,7 +172,7 @@ fn one_version() {
         (".claude-plugin/plugin.json", field.clone()),
         ("plugin.json", field),
         ("CHANGELOG.md", format!("# Changelog\n\n## {version} - ")),
-        ("README.md", format!("marshal v{version}, protocol ")),
+        ("docs/guide.md", format!("marshal v{version}, protocol ")),
         ("docs/library.md", format!("tag = \"v{version}\"")),
     ] {
         assert!(read_repository(path).contains(&want), "{path} does not have {want:?}");
