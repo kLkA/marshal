@@ -39,26 +39,30 @@ A marshal puts everybody in the right place; this one does it with tabs. It send
 - Chrome, Chrome Beta, Chromium, Brave, Edge or Vivaldi, based on Chromium 120 or later. The full way is
   tested with Chrome for Testing on macOS. The other browsers use the same extension interface, and only the
   folders of the installation are tested for them.
-- Git and Go 1.27, to build the program. Go from 1.21 on gets the right version by itself.
+- An arm64 or x86_64 processor for the ready programs. On another one, [build the program with Go](#build-with-go).
 
 ## Install
 
 An AI coding agent can lead you through these steps, see [Plugin for Claude Code and Codex](#plugin-for-claude-code-and-codex).
 
-1. Build the program into a folder that stays. The browser remembers the path of the program, so a build in a folder
-   that you delete later stops working. The last line prints the version.
+1. Install the program. The line downloads the newest release for your computer, compares its SHA-256 with the
+   checksums of the release, and puts the program into `~/.local/bin`. It needs no `sudo` and changes no other file.
 
    ```sh
-   git clone https://github.com/kLkA/marshal.git
-   cd marshal
-   mkdir -p ~/.local/bin
-   go build -o ~/.local/bin/marshal ./cmd/marshal
-   export PATH="$HOME/.local/bin:$PATH"
-   marshal version
+   curl -fsSL https://raw.githubusercontent.com/kLkA/marshal/main/install.sh | sh
    ```
 
-   The `export` line counts for this terminal only. Put it into `~/.zshrc` or `~/.bashrc` when a new terminal does not
-   find `marshal`.
+   To read the script before you run it:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/kLkA/marshal/main/install.sh -o install-marshal.sh
+   less install-marshal.sh
+   sh install-marshal.sh
+   ```
+
+   When `~/.local/bin` is not in your `PATH`, the script prints the line to add. `MARSHAL_VERSION=0.0.2` before `sh` takes this
+   version, and `MARSHAL_INSTALL_DIR=/full/path` takes another folder. The browser remembers the path of the program, so
+   take a folder that stays. You can also [build the program with Go](#build-with-go).
 
 2. Start your browser at least once, so that it has a profile. Then write the extension to a folder and register the
    program in your browsers.
@@ -83,18 +87,18 @@ An AI coding agent can lead you through these steps, see [Plugin for Claude Code
 
    ```console
    $ marshal doctor
-   marshal v0.0.1, protocol 2, /home/ada/.local/bin/marshal
+   marshal v0.0.2, protocol 2, /home/ada/.local/bin/marshal
    ok       extension files: /home/ada/.config/marshal/extension
    ok       registered in chrome: /home/ada/.config/google-chrome/NativeMessagingHosts/io.github.klka.marshal.json
    ok       connected profile: 5f0c2d9a71b3e846 (Google Chrome, id 5f0c2d9a71b3e846)
    ok       rules file: none at /home/ada/.config/marshal/rules.yaml; only sync needs it, and without it no group is protected
    ```
 
-5. Copy the example rules. You are still in the folder `marshal` of step 1. `-n` keeps a rules file that you already have.
+5. Get the example rules. The `test` keeps a rules file that you already have.
 
    ```sh
    mkdir -p ~/.config/marshal
-   cp -n examples/rules.yaml ~/.config/marshal/rules.yaml
+   test -e ~/.config/marshal/rules.yaml || curl -fsSL https://raw.githubusercontent.com/kLkA/marshal/main/examples/rules.yaml -o ~/.config/marshal/rules.yaml
    ```
 
 6. See what the rules would do. A dry run changes nothing. The columns are action, tab id, group title and URL. This is
@@ -120,9 +124,24 @@ nothing and exits with 1. `install --force` replaces it. The folders are in `~/L
 
 [Browsers](docs/browsers.md) has the names and the folders.
 
-`go install github.com/klka/marshal/cmd/marshal@latest` can replace step 1. Write the path in lower case, as here. It needs a released version that Go can fetch, and
-it puts the program into `~/go/bin`, which must be in your `PATH`. For step 5, take
-[the example rules](examples/rules.yaml) from the repository then.
+### Build with Go
+
+You need Git and Go 1.27. Go from 1.21 on gets the right version by itself. This replaces step 1. Build into a folder that stays,
+because the browser remembers the path of the program.
+
+```sh
+git clone https://github.com/kLkA/marshal.git
+mkdir -p ~/.local/bin
+go build -C marshal -o ~/.local/bin/marshal ./cmd/marshal
+export PATH="$HOME/.local/bin:$PATH"
+marshal version
+```
+
+The `export` line counts for this terminal only. Put it into `~/.zshrc` or `~/.bashrc` when a new terminal does not
+find `marshal`.
+
+`go install github.com/klka/marshal/cmd/marshal@latest` works too. Write the path in lower case, as here. It puts the
+program into `~/go/bin`, which must be in your `PATH`.
 
 ## Plugin for Claude Code and Codex
 
@@ -153,7 +172,8 @@ follow the published format; they were not tried in Codex yet.
 
 ## Update
 
-1. In the folder `marshal` of the installation: `git pull`, then `go build -o ~/.local/bin/marshal ./cmd/marshal`
+1. Run the line of the [installation](#install) again. It replaces the program in one step. With Go: `git pull` in the folder of
+   the clone, then the same `go build`.
 2. `marshal install`
 3. Open `chrome://extensions` and click the reload button of `marshal`, in each profile.
 
@@ -312,7 +332,7 @@ groups" and "Communicate with cooperating native applications". An unpacked exte
 
 1. Remove `marshal` in `chrome://extensions` of each profile. The connection of a running browser ends with it.
 2. `marshal uninstall --dry-run` shows the files, `marshal uninstall` removes them. The rules file stays.
-3. Delete the program `~/.local/bin/marshal`, the folder `marshal` of the clone, and `~/.config/marshal` with your rules when you do not
+3. Delete the program with `rm ~/.local/bin/marshal`, and `~/.config/marshal` with your rules when you do not
    need them any more.
 4. The plugin: `claude plugin uninstall marshal@marshal`, then `claude plugin marketplace remove marshal`.
 

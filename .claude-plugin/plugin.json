@@ -1,6 +1,6 @@
 {
   "name": "marshal",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Control the tabs and tab groups of Chrome with the marshal command: open, group, tidy, reload and close tabs. Needs the marshal program.",
   "author": {
     "name": "kLkA",

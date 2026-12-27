@@ -1,0 +1,40 @@
+#!/bin/sh
+# Builds the files of a release into a new folder: scripts/build-release <folder>
+#
+# The folder gets marshal-<version>-<target>.tar.gz for each target and checksums.txt. The version is the one in the
+# code. Commit first: the program knows its commit, and whether the code was changed after it.
+set -eu
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+out=${1:?name a folder for the files}
+if [ -n "$(git -C "$root" status --porcelain)" ]; then
+	echo "commit first: a release is built from a commit" >&2
+	exit 1
+fi
+mkdir -p "$out"
+out=$(CDPATH='' cd -- "$out" && pwd)
+if [ -n "$(ls -A "$out")" ]; then
+	echo "$out is not empty" >&2
+	exit 1
+fi
+version=$(sed -n 's/^ *"version": "\([^"]*\)".*/\1/p' "$root/internal/extension/files/manifest.json")
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/marshal-release.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+for target in darwin-arm64 darwin-amd64 linux-arm64 linux-amd64; do
+	name=marshal-$version-$target
+	mkdir "$work/$name"
+	CGO_ENABLED=0 GOOS=${target%-*} GOARCH=${target#*-} \
+		go build -C "$root" -trimpath -buildvcs=true -ldflags '-s -w' -o "$work/$name/marshal" ./cmd/marshal
+	cp "$root/LICENSE" "$root/THIRD_PARTY_LICENSES" "$root/README.md" "$work/$name/"
+	# Without the variable, tar on macOS adds files with the attributes of macOS. The owner is not written by name.
+	COPYFILE_DISABLE=1 tar --numeric-owner -czf "$out/$name.tar.gz" -C "$work" "$name"
+done
+
+cd "$out"
+if command -v sha256sum >/dev/null; then
+	sha256sum marshal-*.tar.gz >checksums.txt
+else
+	shasum -a 256 marshal-*.tar.gz >checksums.txt
+fi
+cat checksums.txt

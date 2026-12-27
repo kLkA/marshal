@@ -94,11 +94,11 @@ func TestREADMETranscripts(t *testing.T) {
 	}
 }
 
-// copyRules is the step of the README that makes the first rules file.
-const copyRules = "cp -n examples/rules.yaml ~/.config/marshal/rules.yaml"
+// copyRules is the step of the README that gets the first rules file.
+const copyRules = "examples/rules.yaml -o ~/.config/marshal/rules.yaml"
 
 // transcripts runs the console blocks of a page one after the other on a new computer. When the page has the step
-// that copies the rules, there is no rules file before it.
+// that gets the rules, there is no rules file before it.
 func transcripts(t *testing.T, path []string) int {
 	t.Helper()
 	app, output, home := docsComputer(t)

@@ -10,20 +10,18 @@ description: Control the tabs and tab groups of a Chrome browser with the marsha
 
 ## The program
 
-This skill only describes the program, and it needs `marshal` v0.0.1 or later on the computer that has the browser.
+This skill only describes the program, and it needs `marshal` v0.0.2 or later on the computer that has the browser.
 `marshal --version` prints the version. The skill can be updated without the program, so compare them before the first use in a session.
 
-- **`marshal` is not found:** tell the user, and give the steps from <https://github.com/kLkA/marshal#install>. It needs Git and Go.
+- **`marshal` is not found:** tell the user, and give the line from <https://github.com/kLkA/marshal#install>. It downloads the
+  program, checks its SHA-256 and puts it into `~/.local/bin`. The same page says how to read the script first and how to build with Go.
 
   ```sh
-  git clone https://github.com/kLkA/marshal.git
-  mkdir -p ~/.local/bin
-  go build -C marshal -o ~/.local/bin/marshal ./cmd/marshal
-  export PATH="$HOME/.local/bin:$PATH"
+  curl -fsSL https://raw.githubusercontent.com/kLkA/marshal/main/install.sh | sh
   ```
 
-- **`marshal` is older:** name both versions and give the steps for the update: `git pull` in the folder of the clone, the same
-  `go build`, `marshal install`, and then the reload button of marshal in `chrome://extensions`, which only the user can click.
+- **`marshal` is older:** name both versions and give the steps for the update: the same line, `marshal install`, and then the
+  reload button of marshal in `chrome://extensions`, which only the user can click.
 
 Run none of these steps before the user agrees.
 
@@ -42,7 +40,7 @@ tabs.
 
 1. **Check.** Run `marshal --version`, then `marshal doctor`, and follow what they print. Install, update or register nothing by
    yourself: show the command and what it changes, and run it only after a yes.
-   - The program is missing or older than this skill needs: see *The program* below.
+   - The program is missing or older than this skill needs: see *The program* above.
    - `doctor` says that the extension files or the registration are missing: `marshal install --dry-run` shows the files,
      `marshal install` writes them. With several browsers, add `--browser <name>` for the one that the user wants.
    - **No profile is connected:** only a person can load the extension. Give the user these steps with the folder that

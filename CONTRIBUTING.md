@@ -11,6 +11,7 @@ make build            # bin/marshal
 make test             # go vet and the tests with the race detector
 make test-extension   # the extension with a fake browser interface
 golangci-lint run     # version 2.14
+test/install_test.sh  # install.sh, with a server on your computer that plays GitHub; needs python3
 ```
 
 CI also runs `govulncheck`, which looks for known weaknesses in Go and in the dependencies.
@@ -43,4 +44,5 @@ installed, this needs `--force`, and the browser then starts `bin/marshal`.
 - Write a line in `CHANGELOG.md`, with the step to do when users must do something.
 - The version stands in `internal/extension/files/manifest.json`. A test names the other files that must follow. The plugin of the
   AI agents is updated only when the version changes.
+- A release is built from its commit: `scripts/build-release <new folder>` makes the archives and `checksums.txt`.
 - Use invented data only: `example.com` addresses, no real URLs, names or paths.

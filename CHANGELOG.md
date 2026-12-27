@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.2 - 2026-12-27
+
+- One line installs the program, and later updates it, without Git and Go:
+  `curl -fsSL https://raw.githubusercontent.com/kLkA/marshal/main/install.sh | sh`. It checks the SHA-256 of the download.
+- A release has programs for macOS and Linux, on arm64 and x86_64, and their checksums.
+- To update from 0.0.1: run the line, then `marshal install`, and click the reload button of `marshal` in `chrome://extensions`.
+
 ## 0.0.1 - 2026-12-26
 
 The first version.
