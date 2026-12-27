@@ -195,6 +195,12 @@ at the result of `marshal sync --dry-run` first.
 Every command has `--json`, and the exit code says what to do. [Commands](commands.md#scripts-and-agents) shows the JSON.
 [`skills/marshal/SKILL.md`](../skills/marshal/SKILL.md) is an optional instruction file for AI agents.
 
+The JSON also connects `marshal` with other tools. This line opens a task in a tab group, with [docket](https://github.com/kLkA/docket):
+
+```sh
+docket show DEMO-1 --json | jq -r .link | xargs marshal open --group Tasks
+```
+
 ## Plugin for AI agents
 
 The plugin gives the agent a [skill](../skills/marshal/SKILL.md): how to use `marshal`, and how to set it up. Then say "set up marshal". The
@@ -267,6 +273,8 @@ groups" and "Communicate with cooperating native applications". An unpacked exte
 
 ## Limits
 
+- `marshal` cannot read a page, click or fill a form. For that you need a browser automation tool such as Playwright. For a few tabs, the tab
+  search and the groups of the browser are enough.
 - `sync` runs when you call it, not in the background.
 - One request to the browser can have at most 1 MB. A command waits at most 30 seconds.
 - Between the check of a protected group and the change there is a short moment. A tab that a person drags into

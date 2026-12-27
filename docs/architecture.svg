@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="510" viewBox="0 0 480 510" role="img" aria-label="The command marshal plans the steps and sends them through a local socket to the host, which the browser started. The host passes them to the extension, and the extension changes the tabs and groups. The answer goes back the same way.">
+<style>
+text{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;fill:#1f2328;text-anchor:middle}
+.n{font-weight:600}.l{fill:#737c87;text-anchor:start}
+.b{fill:#f6f8fa;stroke:#848d97}.y{fill:#ddf4ff;stroke:#218bff;stroke-width:1.5}
+.a{stroke:#848d97;stroke-width:1.5;fill:none}.h{fill:#848d97}
+@media (prefers-color-scheme:dark){text{fill:#e6edf3}.l{fill:#737c87}.b{fill:#161b22}.y{fill:#0c2d6b}}
+</style>
+<rect x="2" y="2" width="476" height="66" rx="8" class="b"/>
+<text x="240" y="30" class="n">marshal</text>
+<text x="240" y="54">the command: reads rules, plans steps</text>
+<path d="M200 68V103" class="a"/><path d="M194 102h12l-6 9z" class="h"/>
+<path d="M280 112V77" class="a"/><path d="M274 78h12l-6 -9z" class="h"/>
+<text x="130" y="96" class="l">steps</text>
+<text x="294" y="96" class="l">answer</text>
+<rect x="2" y="112" width="476" height="66" rx="8" class="b"/>
+<text x="240" y="140" class="n">local socket</text>
+<text x="240" y="164">only your user can open it</text>
+<path d="M200 178V213" class="a"/><path d="M194 212h12l-6 9z" class="h"/>
+<path d="M280 222V187" class="a"/><path d="M274 188h12l-6 -9z" class="h"/>
+<rect x="2" y="222" width="476" height="66" rx="8" class="b"/>
+<text x="240" y="250" class="n">host</text>
+<text x="240" y="274">the same program, started by the browser</text>
+<path d="M200 288V323" class="a"/><path d="M194 322h12l-6 9z" class="h"/>
+<path d="M280 332V297" class="a"/><path d="M274 298h12l-6 -9z" class="h"/>
+<rect x="2" y="332" width="476" height="66" rx="8" class="b"/>
+<text x="240" y="360" class="n">extension</text>
+<text x="240" y="384">runs the steps and knows no rules</text>
+<path d="M200 398V433" class="a"/><path d="M194 432h12l-6 9z" class="h"/>
+<path d="M280 442V407" class="a"/><path d="M274 408h12l-6 -9z" class="h"/>
+<rect x="2" y="442" width="476" height="66" rx="8" class="y"/>
+<text x="240" y="470" class="n">tabs and groups</text>
+<text x="240" y="494">in your browser</text>
+</svg>
