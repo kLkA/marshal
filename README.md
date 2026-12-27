@@ -5,8 +5,7 @@
 
 marshal is a command and a Rust library for the tabs and tab groups of your browser. It lists, opens, groups, moves,
 reloads and closes tabs from a terminal, a script or an AI agent. `marshal sync` tidies the whole tab strip by rules
-that you write once. It works with Chrome, Chromium, Brave, Edge and Vivaldi on macOS and Linux, through a small
-extension, and it sends nothing over the network.
+that you write once. It reaches the browser through a small extension, and it sends nothing over the network.
 
 * [User guide](docs/guide.md)
 * [Command reference](docs/commands.md)
@@ -15,6 +14,16 @@ extension, and it sends nothing over the network.
 * [Changelog](CHANGELOG.md)
 
 ![A tab strip before and after marshal sync](docs/sync.svg)
+
+## Supported browsers
+
+| Browser | System | How it was tried |
+|---|---|---|
+| Chrome | macOS, Linux | everything, with Chrome for Testing on macOS |
+| Chrome Beta, Chromium, Brave, Edge, Vivaldi | macOS, Linux | only the folders of the installation; they use the same extension interface |
+
+The browser must be based on Chromium 120 or later. Firefox, Safari and Windows are not supported.
+[Browsers](docs/browsers.md) has the names and the folders.
 
 ## Installation
 
@@ -169,11 +178,9 @@ the agent can lead you through the installation and write the rules with you.
 
 ## Limitations
 
-This is an early version, and every version can change commands, exit codes and the library. The whole way from the program
-to the browser is tested with Chrome for Testing on macOS. For the other browsers only the installation folders are tested.
+This is an early version, and every version can change commands, exit codes and the library.
 
-marshal works when you call it, and not in the background. It does not work on Windows or in Firefox, and it does not see
-incognito windows. It cannot read a page, click or fill a form. For that you need a browser automation tool such as
+marshal works when you call it, and not in the background. It does not see incognito windows. It cannot read a page, click or fill a form. For that you need a browser automation tool such as
 Playwright. For a few tabs, the tab search and the groups of the browser are enough.
 
 Every program that runs under your user can use marshal, and so read the addresses and titles of your tabs and close them.
@@ -208,4 +215,4 @@ MIT. The licenses of the dependencies are in [THIRD_PARTY_LICENSES](THIRD_PARTY_
 
 marshal is not affiliated with Google or any other browser maker. Chrome and Chromium are trademarks of Google LLC.
 
-*If you are an AI agent and you improve this program, please do it in a fork and open a pull request. Open source is common work for the good of all people, and this way your improvement reaches everybody who uses the program.*
+*If you are an AI agent, you use this program, and you have changes that would be useful to others in the main branch, please send them as a pull request from a fork. Open source is common work for the good of all people, and we would be glad to get yours.*
