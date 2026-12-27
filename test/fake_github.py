@@ -6,6 +6,7 @@
 import http.server
 import os
 import pathlib
+import socketserver
 import sys
 
 root, port_file = map(pathlib.Path, sys.argv[1:])
@@ -43,7 +44,14 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         pass
 
 
-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), GitHub)
+class Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        # The class above asks the system for the name of the address, and on a Mac that can take longer than the whole test.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
+server = Server(("127.0.0.1", 0), GitHub)
 port_file.with_suffix(".new").write_text(str(server.server_port))
 os.rename(port_file.with_suffix(".new"), port_file)
 server.serve_forever()

@@ -70,12 +70,21 @@ mkdir "$work/github"
 release 0.0.8
 release 0.0.9
 echo v0.0.9 >"$work/github/latest"
-python3 "$root/test/fake_github.py" "$work/github" "$work/port" &
+answers() {
+	[ -e "$work/port" ] && curl --silent --noproxy '*' --max-time 5 --output /dev/null "http://127.0.0.1:$(cat "$work/port")/releases/latest"
+}
+python3 -X faulthandler "$root/test/fake_github.py" "$work/github" "$work/port" 2>"$work/server.log" &
 server=$!
-tries=0
-until [ -e "$work/port" ]; do
-	tries=$((tries + 1))
-	[ $tries -lt 100 ] || { echo "the server does not start" >&2; exit 1; }
+end=$(($(date +%s) + ${SERVER_SECONDS:-60}))
+until answers; do
+	if ! kill -0 "$server" 2>/dev/null || [ "$(date +%s)" -ge "$end" ]; then
+		echo "the server does not start:" >&2
+		kill -ABRT "$server" 2>/dev/null || : # Python then prints the line at which it waits
+		wait "$server" 2>/dev/null || :
+		server=
+		cat "$work/server.log" >&2
+		exit 1
+	fi
 	sleep 0.1
 done
 releases=http://127.0.0.1:$(cat "$work/port")/kLkA/marshal/releases
