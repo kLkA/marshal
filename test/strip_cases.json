@@ -1,5 +1,15 @@
 [
   {
+    "name": "open without a window opens one, and the next steps use it",
+    "before": {"1": [1]},
+    "steps": [
+      {"kind": "open", "window_id": 0, "group_id": -1, "index": 0, "url": "https://example.com/new", "title": "Work", "color": "red"},
+      {"kind": "open", "window_id": 0, "group_id": -2, "index": 0, "url": "https://example.com/new"},
+      {"kind": "open", "window_id": 0, "group_id": -1, "index": 0, "url": "https://example.com/new"}
+    ],
+    "after": {"1": [1], "3000": [{"group": 2000, "title": "Work", "tabs": [1000, 1001]}, 1002]}
+  },
+  {
     "name": "open makes a new group in the named window",
     "before": {"1": [1], "2": [2]},
     "steps": [

@@ -104,7 +104,7 @@ impl FakeBrowser {
     /// Makes a profile with the current protocol version.
     pub fn new(id: &str, state: &State) -> Self {
         let mut model = Strip::new(state);
-        (model.next_tab, model.next_group) = (1000, 2000);
+        (model.next_tab, model.next_group, model.next_window) = (1000, 2000, 3000);
         let hello = Hello {
             protocol: VERSION,
             host_protocol: VERSION,

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.5 - 2026-12-27
+
+- **`sync` closes a duplicate in another window.** When a tab without a group and a tab of the window with the most tabs show the same page
+  and only the fragment (`#section`) differs, one of them is closed. Up to 0.0.4 both stayed open. The active tab stays before the other one,
+  and pinned tabs are never closed. Tabs with exactly the same URL in two windows stay, as before.
+- **`open` works in a profile without a window.** It opens one in the background and puts all pages of the call into it. This needs the
+  new extension: with an old one, `open` still fails in such a profile.
+- **An unknown key inside a group of the rules file is an error with its line.** Up to 0.0.4 `colour: red` was ignored and the group became
+  grey. When the error names a key now, correct it or delete it. Until then every command that changes tabs stops.
+- With `protection: relaxed`, `sync` moves a protected group to the right only in a window where it changes something else too.
+- [Rules file](docs/rules.md) has an example for `relaxed`.
+- To update: run the line of the [installation](README.md#installation), then `marshal install`, and click the reload button of `marshal` in
+  `chrome://extensions`.
+
 ## 0.0.4 - 2026-12-27
 
 A security fix. Please update.

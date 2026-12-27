@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "marshal",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Control the tabs and tab groups of Chrome with the marshal command: open, group, tidy, reload and close tabs. Needs the marshal program.",
   "author": {
     "name": "kLkA",

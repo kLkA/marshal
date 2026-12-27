@@ -2,7 +2,7 @@ use crate::config::Patterns;
 use crate::strip::Strip;
 use crate::{Config, Protection};
 use marshal_protocol::{kind, Browser, Error, State, Step, Tab, NO_GROUP};
-use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::time::Instant;
 
@@ -66,10 +66,10 @@ fn sync_into(done: &mut Plan, browser: &dyn Browser, config: &Config, deadline: 
         state = browser.state(deadline)?;
     }
 
-    let changed = second.changed();
+    let changed = second.changed;
     let mut third = Planner::new(&state, config);
     (third.joined, third.starts) = (second.joined, second.starts);
-    third.order(changed);
+    third.order(&changed);
     let (count, result) = done.send(browser, &third.plan.steps, deadline);
     let mut reached = Planner::new(&state, config);
     for step in &third.plan.steps[..count] {
@@ -125,6 +125,8 @@ struct Planner<'a> {
     starts: HashMap<i64, usize>,
     /// The tabs of each window that a sync may move, in their order before they are grouped.
     before: BTreeMap<i64, Vec<i64>>,
+    /// The windows in which a tab is grouped or gets another place.
+    changed: BTreeSet<i64>,
     /// The number of steps before the ordering starts.
     before_order: usize,
 }
@@ -152,6 +154,7 @@ impl<'a> Planner<'a> {
             joined: Vec::new(),
             starts: HashMap::new(),
             before: BTreeMap::new(),
+            changed: BTreeSet::new(),
             before_order: 0,
         }
     }
@@ -166,39 +169,57 @@ impl<'a> Planner<'a> {
         self.strip.windows.keys().copied().collect()
     }
 
-    /// Moves the tabs without a group from the other windows to the window with the most tabs. A tab whose URL is
-    /// already open there stays where it is.
-    fn gather(&mut self) {
+    /// The window with the most tabs. Of two equal ones the lower id wins.
+    fn largest_window(&self) -> i64 {
         let (mut target, mut largest) = (0, 0);
         for (id, tabs) in &self.strip.windows {
             if tabs.len() > largest {
                 (target, largest) = (*id, tabs.len());
             }
         }
-        let mut open: HashSet<String> =
-            self.strip.window(target).iter().map(|tab| page_of(&tab.url).to_string()).collect();
-        for id in self.window_ids() {
-            if id == target {
-                continue;
-            }
-            let tabs = self.strip.window(id).to_vec();
-            for tab in tabs {
-                if tab.pinned || tab.group_id != NO_GROUP || !open.insert(page_of(&tab.url).to_string()) {
-                    continue;
-                }
-                self.step(Step::move_tab_to_window(tab.id, target));
-                self.plan.summary.moved += 1;
-            }
+        target
+    }
+
+    /// The tabs without a group of the other windows that belong into the target window. A tab whose URL is already open
+    /// there stays where it is.
+    fn guests(&self, target: i64) -> Vec<Tab> {
+        let mut open: HashSet<&str> = self.strip.window(target).iter().map(|tab| tab.url.as_str()).collect();
+        let others = self.strip.windows.iter().filter(|(id, _)| **id != target).flat_map(|(_, tabs)| tabs);
+        let loose = others.filter(|tab| !tab.pinned && tab.group_id == NO_GROUP);
+        loose.filter(|tab| open.insert(&tab.url)).cloned().collect()
+    }
+
+    /// Moves the tabs without a group from the other windows to the window with the most tabs.
+    fn gather(&mut self) {
+        let target = self.largest_window();
+        for tab in self.guests(target) {
+            self.step(Step::move_tab_to_window(tab.id, target));
+            self.plan.summary.moved += 1;
         }
     }
 
+    /// Closes the duplicates in each window, and the ones that `gather` would make.
     fn close_duplicates(&mut self) {
         for id in self.window_ids() {
             let closed = self.duplicates(self.strip.window(id));
-            if !closed.is_empty() {
-                self.plan.summary.closed += closed.len();
-                self.step(Step::close(&closed));
+            self.close(&closed);
+        }
+        // Without the closed tabs another window can be the largest one, so look again until nothing is left.
+        loop {
+            let target = self.largest_window();
+            let together = [self.strip.window(target), &self.guests(target)].concat();
+            let closed = self.duplicates(&together);
+            if closed.is_empty() {
+                return;
             }
+            self.close(&closed);
+        }
+    }
+
+    fn close(&mut self, ids: &[i64]) {
+        if !ids.is_empty() {
+            self.plan.summary.closed += ids.len();
+            self.step(Step::close(ids));
         }
     }
 
@@ -252,18 +273,18 @@ impl<'a> Planner<'a> {
         // The target order does not depend on where the protected groups stand, so it can be counted first.
         for (id, tabs) in &self.before {
             let target: Vec<i64> = self.free_blocks(*id).into_iter().flat_map(|block| block.tabs).collect();
-            self.plan.summary.moved += count_different(tabs, &target);
+            let moved = count_different(tabs, &target);
+            self.plan.summary.moved += moved;
+            if moved > 0 {
+                self.changed.insert(*id);
+            }
         }
-        self.order(self.changed());
+        self.order(&self.changed.clone());
     }
 
     /// Counts the tabs that stand at another place than in `before`.
     fn count_moved(&self, before: &BTreeMap<i64, Vec<i64>>) -> usize {
         before.iter().map(|(id, tabs)| count_different(tabs, &self.free(*id))).sum()
-    }
-
-    fn changed(&self) -> bool {
-        self.plan.summary.grouped > 0 || self.plan.summary.moved > 0
     }
 
     /// Lists the tabs of a window that a sync may move.
@@ -293,6 +314,7 @@ impl<'a> Planner<'a> {
             }
             self.step(Step::group(window_id, existing, &group.name, &group.color, &joining));
             self.plan.summary.grouped += joining.len();
+            self.changed.insert(window_id);
             self.joined.extend(joining);
         }
     }
@@ -344,13 +366,13 @@ impl<'a> Planner<'a> {
 
     /// Plans the moves. A protected group is never moved by a step: with the strict protection the other tabs are placed
     /// around it, so that as many tabs stand on its left as before, or a few more when the next block does not end there.
-    /// With the relaxed protection it ends up on the right when something changes.
-    fn order(&mut self, changed: bool) {
+    /// With the relaxed protection it ends up on the right in a window where something changes.
+    fn order(&mut self, changed: &BTreeSet<i64>) {
         let relaxed = self.config.protection == Protection::Relaxed;
-        if relaxed && !changed {
-            return;
-        }
         for window_id in self.window_ids() {
+            if relaxed && !changed.contains(&window_id) {
+                continue;
+            }
             let Blocks { pinned: mut position, mut protected, .. } = self.blocks(window_id);
             for block in self.free_blocks(window_id) {
                 while let Some(next) = protected.front() {

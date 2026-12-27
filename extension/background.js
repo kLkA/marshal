@@ -110,6 +110,8 @@ async function readState() {
 async function applySteps({ steps = [] }) {
   // The group that each step created, by the position of the step.
   const created = new Map();
+  // The window that a step opened because its window_id is 0. All steps of the request share it.
+  const opening = { windowId: 0 };
   const opened = [];
   for (const [position, step] of steps.entries()) {
     try {
@@ -119,7 +121,7 @@ async function applySteps({ steps = [] }) {
       }
       // The browser changes a list of tabs one by one, so an unknown id must stop the step before it starts.
       await Promise.all((step.tab_ids ?? []).map((tabId) => chrome.tabs.get(tabId)));
-      const { tabId, groupId } = (await run({ ...step, group_id: realGroup(step.group_id, created) })) ?? {};
+      const { tabId, groupId } = (await run({ ...step, group_id: realGroup(step.group_id, created) }, opening)) ?? {};
       if (tabId !== undefined) {
         opened.push({ step: position, tab_id: tabId });
       }
@@ -170,10 +172,17 @@ const STEPS = {
 
   move_group: async (step) => void (await chrome.tabGroups.move(step.group_id, { index: step.index })),
 
-  open: async (step) => {
+  open: async (step, opening) => {
     const isNew = step.group_id === NO_GROUP;
-    const windowId = isNew ? step.window_id : (await chrome.tabGroups.get(step.group_id)).windowId;
-    const { id: tabId } = await chrome.tabs.create({ url: step.url, active: false, windowId });
+    let windowId = isNew ? step.window_id || opening.windowId : (await chrome.tabGroups.get(step.group_id)).windowId;
+    let tabId;
+    if (windowId) {
+      ({ id: tabId } = await chrome.tabs.create({ url: step.url, active: false, windowId }));
+    } else {
+      const made = await chrome.windows.create({ url: step.url, focused: false });
+      windowId = opening.windowId = made.id;
+      tabId = made.tabs[0].id;
+    }
     if (isNew && !step.title) {
       return { tabId };
     }

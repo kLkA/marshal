@@ -154,6 +154,71 @@ fn loose_tabs_move_to_the_largest_window() {
 }
 
 #[test]
+fn duplicates_in_another_window() {
+    let (note, note2) = (format!("{OTHER}#a"), format!("{OTHER}#b"));
+    let other = |tab| in_window(2, tab);
+    let two = |first: Tab, more: Vec<Tab>| [vec![first, tab(2, OTHER2)], more].concat();
+    let to_first = |id| Step::move_tab_to_window(id, 1);
+    for (name, tabs, want) in [
+        ("only the fragment differs", two(tab(1, OTHER), vec![other(tab(3, &note))]), vec![Step::close(&[3])]),
+        ("the same URL stays", two(tab(1, OTHER), vec![other(tab(3, OTHER))]), vec![]),
+        (
+            "the active one stays and moves",
+            two(tab(1, OTHER), vec![other(active(3, &note))]),
+            vec![Step::close(&[1]), to_first(3)],
+        ),
+        ("a pinned copy wins", two(pinned(1, OTHER), vec![other(active(3, &note))]), vec![Step::close(&[3])]),
+        ("a pinned tab is never closed", two(tab(1, OTHER), vec![other(pinned(3, &note))]), vec![]),
+        ("a tab in a group is never closed", two(tab(1, OTHER), vec![other(grouped(3, &note, 9))]), vec![]),
+        (
+            "two copies in other windows",
+            two(tab(1, "https://example.com/x"), vec![other(tab(3, &note)), in_window(3, tab(4, &note2))]),
+            vec![Step::close(&[4]), to_first(3)],
+        ),
+        (
+            "without the closed tab another window is the largest",
+            vec![tab(1, OTHER), tab(2, &note), other(tab(3, OTHER2)), other(tab(4, &note2))],
+            vec![Step::close(&[2]), Step::close(&[1])],
+        ),
+        (
+            "a closed copy makes another window the largest, and there is one more copy",
+            vec![
+                tab(1, OTHER),
+                tab(2, OTHER2),
+                tab(3, PR),
+                other(grouped(5, &format!("{OTHER2}#a"), 9)),
+                other(grouped(6, CI1, 9)),
+                other(active(4, &note)),
+            ],
+            vec![Step::close(&[1]), Step::close(&[2]), Step::move_tab_to_window(3, 2)],
+        ),
+    ] {
+        assert_eq!(build(&state(&[], tabs), &Config::default()).steps, want, "{name}");
+    }
+}
+
+/// With the relaxed protection a protected group goes to the right only where something else changes.
+#[test]
+fn a_window_without_a_change_is_left_alone() {
+    let tabs = vec![
+        grouped(1, OTHER, 7),
+        tab(2, OTHER2),
+        tab(3, "https://example.com/third"),
+        in_window(2, tab(4, "https://example.com/fourth")),
+    ];
+    let state = state(&[(7, "keep: reading")], tabs);
+    assert_eq!(build(&state, &protecting(Protection::Relaxed)).steps, [Step::move_tab_to_window(4, 1)]);
+
+    // The first window gets a new group, and the second one stays as it is.
+    let second = [in_window(2, grouped(3, OTHER, 7)), in_window(2, grouped(4, "https://example.com/fourth", 9))];
+    let tabs = [vec![tab(1, OTHER2), tab(2, PR), tab(5, "https://example.com/fifth")], second.to_vec()].concat();
+    let mut state = self::state(&[(7, "keep: reading"), (9, "notes")], tabs);
+    state.groups.iter_mut().for_each(|group| group.window_id = 2);
+    let want = [Step::group(1, NO_GROUP, "PR", "blue", &[2]), Step::move_group(1, group_of_step(0), 0)];
+    assert_eq!(build(&state, &protecting(Protection::Relaxed)).steps, want);
+}
+
+#[test]
 fn duplicates_and_protected_groups() {
     let keep = [(7, "keep: reading")];
     let strict = protecting(Protection::Strict);

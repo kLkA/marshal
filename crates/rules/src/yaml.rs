@@ -209,12 +209,11 @@ impl Node {
         Vec::new()
     }
 
-    /// Calls `field` with each key and value. It returns false for a key that it does not know, and with `strict` such a
-    /// key is a mistake. The result is false when the node is no mapping.
+    /// Calls `field` with each key and value. It returns false for a key that it does not know: such a key is a mistake.
+    /// The result is false when the node is no mapping.
     pub fn fields(
         &self,
         wanted: &str,
-        strict: bool,
         mistakes: &mut Mistakes,
         mut field: impl FnMut(&str, &Node, &mut Mistakes) -> bool,
     ) -> bool {
@@ -247,7 +246,7 @@ impl Node {
             if seen.contains(&name) {
                 continue;
             }
-            if !field(&name, value, mistakes) && strict {
+            if !field(&name, value, mistakes) {
                 mistakes.0.push(format!("line {}: field {name} not found in type {wanted}", key.line));
             }
             seen.push(name);

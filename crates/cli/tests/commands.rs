@@ -245,6 +245,18 @@ fn open_finds_the_group() {
     }
 }
 
+#[test]
+fn open_without_a_window_opens_one() {
+    let browser = FakeBrowser::new("aaaa", &State::default());
+    let (first, second) = ("https://example.com/1", "https://example.com/2");
+    let got = run(&FakeTransport::only(&browser), "", &["open", "--group", "New", first, second]);
+    let want = format!("open\t1000\tNew\t{first}\nopen\t1001\tNew\t{second}\nopened 2, reloaded 0\n");
+    assert_eq!((got.code, got.stdout), (exit::OK, want));
+    let state = browser.state();
+    assert_eq!(state.tabs.iter().map(|tab| tab.window_id).collect::<Vec<_>>(), [3000, 3000]);
+    assert_eq!((state.groups.len(), state.groups[0].window_id), (1, 3000));
+}
+
 /// The next sync has nothing to do for a page that open put into its group.
 #[test]
 fn open_by_the_rules_needs_no_sync() {

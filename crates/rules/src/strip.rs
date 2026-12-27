@@ -15,10 +15,14 @@ pub struct Strip {
     pub next_tab: i64,
     /// The id of the next group that a step creates. With 0 the group keeps the id of `group_of_step`.
     pub next_group: i64,
+    /// The id of the window that a step opens. With 0 the window has the id 0.
+    pub next_window: i64,
     /// The number of steps of this request.
     position: usize,
     /// The group of each step that made one.
     created: BTreeMap<i64, i64>,
+    /// The window that a step of this request opened.
+    opened_window: Option<i64>,
 }
 
 impl Strip {
@@ -50,6 +54,7 @@ impl Strip {
     pub fn new_request(&mut self) {
         self.position = 0;
         self.created.clear();
+        self.opened_window = None;
     }
 
     /// Reports whether a step can name this group: it exists, or an earlier step of the request made it.
@@ -203,6 +208,19 @@ impl Strip {
         self.insert(window_id, usize::try_from(step.index).unwrap_or(usize::MAX), tabs);
     }
 
+    /// The window of the open steps that name none: the first one opens it.
+    fn new_window(&mut self) -> i64 {
+        if let Some(id) = self.opened_window {
+            return id;
+        }
+        let id = self.next_window;
+        if id > 0 {
+            self.next_window += 1;
+        }
+        self.opened_window = Some(id);
+        id
+    }
+
     /// Adds a tab at the end of its group, or at the end of the window, in a new group when it has a title.
     fn open(&mut self, step: &Step, group_id: i64) {
         let mut tab = Tab { id: self.next_tab, url: step.url.clone(), group_id, ..Default::default() };
@@ -214,8 +232,13 @@ impl Strip {
             window_id = self.window_of(group_id);
             let last = self.window(window_id).iter().rposition(|other| other.group_id == group_id);
             index = last.map_or(usize::MAX, |last| last + 1);
-        } else if !step.title.is_empty() {
-            tab.group_id = self.new_group(window_id, step);
+        } else {
+            if window_id == 0 {
+                window_id = self.new_window();
+            }
+            if !step.title.is_empty() {
+                tab.group_id = self.new_group(window_id, step);
+            }
         }
         self.insert(window_id, index, vec![tab]);
     }

@@ -17,37 +17,20 @@ import { scenarios } from "./scenarios.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONFIG = platform() === "darwin" ? "Library/Application Support" : ".config";
 
-// clean does what the program does with a control character in a text.
-const NAMES = { "\x07": "\\a", "\b": "\\b", "\f": "\\f", "\n": "\\n", "\r": "\\r", "\t": "\\t", "\v": "\\v" };
 const code = (c) => c.charCodeAt(0);
-const clean = (c) => NAMES[c] ?? (code(c) < 0x80 ? `\\x${code(c).toString(16).padStart(2, "0")}` : `\\u${code(c).toString(16).padStart(4, "0")}`);
 
-// Each one changes the old result so that it must be equal to the new one.
+// The differences to the release before. "both" changes the two results so that they must be equal. "whole" is another behaviour:
+// the difference must be there, and the rest of the scenario is not compared.
 export const DIFFERENCES = {
-  "control characters": {
-    reason: "a title or an address from a page must not control the terminal, so the text shows them as \\x1b",
-    // A tab and a line end are also the form of the output, so these scenarios have none in their texts.
-    change: (text) => text.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, clean),
+  "another plan of sync": {
+    reason: "sync closes a copy in another window when only the fragment differs, and the relaxed protection leaves a window without a change alone",
+    whole: true,
   },
-  "control characters in JSON": {
-    reason: "JSON allows U+007F to U+009F as they are, and a terminal obeys them, so they are written as codes; the value is equal",
-    change: (text) => text.replace(/[\x7f-\x9f]/g, (c) => `\\u${code(c).toString(16).padStart(4, "0")}`),
-  },
-  "text of a YAML error": {
-    reason: "the text comes from another YAML library; the file, the word yaml and the exit code are equal",
-    both: (text) => text.replace(/(: yaml: ).*/g, "$1<text>"),
-  },
-  "text of a JSON error": {
-    reason: "the text comes from another JSON reader; the code and the exit code are equal",
-    both: (text) => text.replace(/("code":"bad_request","error":").*(")/g, "$1<text>$2").replace(/(is not valid: ).*/g, "$1<text>"),
-  },
-  "path of the home folder": {
-    reason: "one message of doctor showed HOME with its double slashes, and now every message shows the clean path",
-    change: (text) => text.replaceAll("//./x/..//", "/"),
-  },
-  compiler: {
-    reason: "the program is made by another compiler, so version names Rust and not Go",
-    both: (text) => text.replace(/"(go|rust)": ".*"/, '"<compiler>": ""').replace(/, (go|rust )[\d.]+,/, ", <compiler>,"),
+  "an unknown key in a group": { reason: "a key in a group that does not exist is an error", whole: true },
+  "open without a window": { reason: "open makes a window when there is none", whole: true },
+  "the extension": {
+    reason: "background.js can open a window",
+    both: (text) => text.replace(/^(file \d+ )import \{ profileInstance[^]*/, "$1<background.js>"),
   },
 };
 
@@ -238,20 +221,24 @@ async function check(scenario) {
     const result = await play(scenario, command, host);
     count.runs++;
     let [before, after] = [base, result];
+    let other = false;
     // With the old command its output is the old one too.
     const names = scenario.differs ?? [];
-    const applies = names.filter((name) => pair === "new command, new host" || (scenario.side ?? "command") === (command === fresh ? "command" : "host"));
+    const applies = names.filter(() => command === fresh);
     for (const name of applies) {
       if (differences(before, after).length === 0) {
         count.failed++;
         console.log(`FAILED ${scenario.name} (${pair}): the wanted difference "${name}" is not there`);
       }
-      const { change, both } = DIFFERENCES[name];
-      before = eachText(before, change ?? both);
-      after = both ? eachText(after, both) : after;
+      const { both, whole } = DIFFERENCES[name];
       wanted[name] = (wanted[name] ?? 0) + 1;
+      if (whole) {
+        other = true;
+        continue;
+      }
+      [before, after] = [eachText(before, both), eachText(after, both)];
     }
-    const found = differences(before, after);
+    const found = other ? [] : differences(before, after);
     if (found.length > 0) {
       count.failed++;
       console.log(`FAILED ${scenario.name} (${pair})\n    ${found.slice(0, 6).join("\n    ")}`);

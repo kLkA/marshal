@@ -18,6 +18,8 @@ groups:
       - "*.docs.example.org/**"
 ```
 
+A key that does not exist, such as `colour`, is an error with its line, and then no command changes a tab.
+
 **`groups`** can be missing when you only want to protect groups. The first rule that matches a tab takes it, and the groups stand in the tab strip in the order
 of the file.
 
@@ -47,13 +49,36 @@ protected, and a rules file with an error stops every command that changes tabs.
 **`protection`** is `strict` (the default) or `relaxed`. With `relaxed`, `sync` may close duplicates in a
 protected group and push the group to the right, and the other commands do not look at the list.
 
+Use `relaxed` when programs of your own fill the protected groups, and `sync` must only keep its hands off them. Here a
+script makes one group for each ticket, and a second program makes groups that start with `team:`:
+
+```yaml
+protected:
+  - "TICKET-"
+  - "team:"
+protection: relaxed
+
+groups:
+  - name: Reviews
+    color: blue
+    match:
+      - "code.example.com/*/*/pull/**"
+```
+
+- `marshal open --group TICKET-12 <url>` adds a page to the group, also when the group exists. With `strict` this needs `--force`.
+- `sync` leaves the review page in `TICKET-12` and does not take it into `Reviews`. When the page is also open outside the
+  group, the tab outside is closed. When it is twice in the group, one of the two is closed.
+- `close`, `move` and `group` work on the tabs of these groups without a question. When a person fills the protected groups by
+  hand, `strict` is the better choice.
+
 ## What sync does
 
 1. **It closes duplicates in each window.** Two tabs are duplicates when their URLs are equal without the
    fragment (`#section`). A fragment that starts with `#/` or `#!` is part of the address. One tab stays: a
    pinned tab first, then a tab in a protected group, then the active tab, then the leftmost tab.
 2. **It moves tabs without a group from the other windows to the window with the most tabs.** A window that
-   loses its last tab closes. A tab stays where it is when the largest window already has the same URL.
+   loses its last tab closes. When the largest window has the same page and only the fragment differs, the two are
+   duplicates too, and one of them is closed. A tab with exactly the same URL stays where it is.
 3. **It groups the tabs that match a rule.** This also takes a tab out of another group that is not
    protected. A tab that is in a group of a rule and matches no mask stays there.
 4. **It orders the tab strip:** pinned tabs, the groups of the rules, other groups, tabs without a group. A

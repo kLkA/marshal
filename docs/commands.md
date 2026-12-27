@@ -13,7 +13,7 @@ example and runs nothing.
 | `groups [--json]` | prints the tab groups with their tabs |
 | `sync [--dry-run] [--json] [--rules <file>]` | applies the rules file |
 | `open <url>...` | opens each URL in the background in the group that the rules file names for it, or without a group; reloads a tab only when that group already has the page |
-| `open --group <title> [--color <color>] <url>...` | opens URLs in the background in a group; reloads a tab when the group already has that URL; the same page twice in one call is one tab |
+| `open --group <title> [--color <color>] <url>...` | opens URLs in the background in a group; reloads a tab when the group already has that URL; the same page twice in one call is one tab; opens a window when the profile has none |
 | `group [--color <color>] <title> <tab-id>...` | puts tabs into a group in the window of the first tab; creates the group when it does not exist |
 | `move <tab-id> <index>` | moves a tab in its window; the first index is 0, and -1 is the end |
 | `reload <tab-id>...` | reloads tabs |

@@ -355,7 +355,7 @@ impl Step {
     /// Opens the URL in a background tab at the end of the group with this id, which can come from
     /// [`group_of_step`], or with [`NO_GROUP`] in a new collapsed group at the end of the window. The title and the
     /// color are for a new group. With [`NO_GROUP`] and an empty title the tab stands at the end of the window
-    /// without a group. The browser never looks for a group by its title: two groups can have the same one.
+    /// without a group. With the window 0 the first such step of a request opens a window, and the next ones use it. The browser never looks for a group by its title: two groups can have the same one.
     pub fn open(window_id: i64, group_id: i64, title: &str, color: &str, url: &str) -> Self {
         let (title, color, url) = (title.into(), color.into(), url.into());
         Step { window_id, group_id, title, color, url, ..Step::new(kind::OPEN, &[]) }

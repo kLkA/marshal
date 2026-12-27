@@ -4,6 +4,7 @@ const report = new URL(location.href).searchParams.get("report");
 const NO_GROUP = -1;
 const FIRST_NEW_TAB = 1000;
 const FIRST_NEW_GROUP = 2000;
+const FIRST_NEW_WINDOW = 3000;
 
 let onRequest;
 let onAnswer;
@@ -95,8 +96,11 @@ function describe(state, names, steps) {
 
 async function run({ name, before, steps }) {
   const names = await build(before);
+  const known = new Set((await chrome.windows.getAll()).map(({ id }) => id));
   const answer = await send("apply", { steps: steps.map((step) => translate(step, names)) });
   (answer.result?.opened ?? []).forEach(({ tab_id }, index) => names.tabs.add(FIRST_NEW_TAB + index, tab_id));
+  const added = (await chrome.windows.getAll()).filter(({ id }) => !known.has(id));
+  added.forEach(({ id }, index) => names.windows.add(FIRST_NEW_WINDOW + index, id));
   const after = describe((await send("state")).result, names, steps);
   for (const windowId of names.windows.own.keys()) {
     await chrome.windows.remove(windowId).catch(() => {});

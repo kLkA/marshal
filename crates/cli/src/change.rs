@@ -369,6 +369,7 @@ pub fn open(call: &mut Call) -> Result<(), Failure> {
         return usage(format!("{} is not a full URL, write it with https://", quote(wrong)));
     }
     let mut changer = Changer::connect(call, false)?;
+    // It is 0 when no window is open: then the browser opens one.
     let window = changer.state.last_window_id;
     // Of two groups with one title the first one counts.
     let mut group_ids: HashMap<String, i64> =
@@ -392,9 +393,6 @@ pub fn open(call: &mut Call) -> Result<(), Failure> {
         }
         let existing = group_ids.get(&name).copied().filter(|_| !name.is_empty());
         if existing.is_none() {
-            if window == 0 {
-                return failed("the browser has no open window");
-            }
             // The next tabs with this title go into the group that this step creates.
             group_ids.insert(name.clone(), group_of_step(steps.len()));
         }

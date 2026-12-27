@@ -41,7 +41,7 @@ An AI coding agent can lead you through these steps, see [Plugin for AI agents](
    sh install-marshal.sh
    ```
 
-   When `~/.local/bin` is not in your `PATH`, the script prints the line to add. `MARSHAL_VERSION=0.0.4` before `sh` takes this
+   When `~/.local/bin` is not in your `PATH`, the script prints the line to add. `MARSHAL_VERSION=0.0.5` before `sh` takes this
    version, and `MARSHAL_INSTALL_DIR=/full/path` takes another folder. The browser remembers the path of the program, so
    take a folder that stays. You can also [build the program with Rust](#building-with-rust).
 
@@ -68,7 +68,7 @@ An AI coding agent can lead you through these steps, see [Plugin for AI agents](
 
    ```console
    $ marshal doctor
-   marshal v0.0.4, protocol 2, /home/ada/.local/bin/marshal
+   marshal v0.0.5, protocol 2, /home/ada/.local/bin/marshal
    ok       extension files: /home/ada/.config/marshal/extension
    ok       registered in chrome: /home/ada/.config/google-chrome/NativeMessagingHosts/io.github.klka.marshal.json
    ok       connected profile: 5f0c2d9a71b3e846 (Google Chrome, id 5f0c2d9a71b3e846)
@@ -114,7 +114,7 @@ cargo install --git https://github.com/kLkA/marshal marshal
 marshal version
 ```
 
-It puts the program into `~/.cargo/bin`, which must be in your `PATH`. `--tag v0.0.4` takes this version, and without it you get the
+It puts the program into `~/.cargo/bin`, which must be in your `PATH`. `--tag v0.0.5` takes this version, and without it you get the
 newest state of the code. The browser remembers the path of the program: after a change from another folder, run
 `marshal install --force`.
 

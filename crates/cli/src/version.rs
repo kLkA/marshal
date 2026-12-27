@@ -21,7 +21,7 @@ pub struct Build {
 }
 
 impl Build {
-    /// Returns one line, such as "marshal v0.0.4, commit 9d17213, rust 1.86.0, darwin/arm64".
+    /// Returns one line, such as "marshal v0.0.5, commit 9d17213, rust 1.86.0, darwin/arm64".
     pub fn line(&self) -> String {
         let mut parts = vec![format!("marshal {}", self.version)];
         if !self.commit.is_empty() {

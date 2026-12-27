@@ -73,6 +73,10 @@ before it. That is the format of native messaging.
 | `unpin` | unpins the tabs |
 | `open` | opens a URL in a background tab in the group with the id, or with the id -1 in a new collapsed group with the title and color at the end of the window; without a title the tab has no group |
 
+An `open` step with the window 0 opens a window when it makes a group or a tab without a group. The next steps of the request with
+the window 0 use the same one. The program sends 0 when the profile has no normal window. An extension from before 0.0.5 refuses this
+step. Everything else works with it, so the protocol version stays the same.
+
 A step names its window, tabs and group by id, and the extension never searches. Otherwise the program and the extension
 could mean different groups, because two groups can have one title. The program decides from the state which group or
 window it wants. A group that an earlier step of the request makes has no id yet: the id `-2 - n` means the group of
@@ -155,7 +159,9 @@ it stops.
 
 1. **Close duplicates.** Two tabs of a window are duplicates when their URLs are equal after the fragment is removed.
    A fragment that starts with `/` or `!` is a route of the page and stays in the comparison. One tab stays: a pinned
-   one first, then a protected one, then the active one, then the leftmost. Pinned and protected tabs are never closed.
+   one first, then a protected one, then the active one, then the leftmost. Pinned tabs are never closed, and protected ones
+   only with the relaxed protection. After that the window with the most tabs is compared together with the tabs that step 2 would
+   move there. A closed tab can make another window the largest one, so this is repeated until nothing is closed.
 2. **Gather.** A tab without a group that is not pinned moves to the window with the most tabs. With an equal number the
    lower window id wins. A tab stays when the target window already has its URL.
 3. **Group.** A tab that fits a rule goes into the group with the name of the rule in its window. The group is found by its title

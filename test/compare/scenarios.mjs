@@ -127,6 +127,8 @@ function random(seed) {
   return { rules, scene: profile({ tabs, groups }) };
 }
 
+// The random strips that sync plans in another way than the release before.
+const OTHER_PLANS = [10, 33, 40, 45];
 const SIGN = "\x1b]0;x\x07\x9b2J\x7f";
 const MANIFEST = (folder) => `<CONFIG>/${folder}/NativeMessagingHosts/io.github.klka.marshal.json`;
 const [CHROME, CHROMIUM] = process.platform === "darwin" ? ["Google/Chrome", "Chromium"] : ["google-chrome", "chromium"];
@@ -139,10 +141,10 @@ export function scenarios() {
     { name: "a wrong command line", files: withRules(KEEP), profiles: [demo()], steps: WRONG },
     { name: "the help", steps: [["--help"], ["help"], ["-h"], ["help", "-x"], ...COMMANDS.flatMap((name) => [[name, "--help"], ["help", name], [name, "1", "-h"]])] },
     { name: "the completion", steps: [["completion", "bash"], ["completion", "zsh"], ["completion", "fish"]] },
-    { name: "the version", steps: [["version"], ["--version"], ["-version", "--json"]], differs: ["compiler"] },
+    { name: "the version", steps: [["version"], ["--version"], ["-version", "--json"]] },
     { name: "no browser", steps: [["tabs"], ["profiles", "--json"], ["close", "1"], ["open", NEWS], ["sync"], ["doctor"], ["doctor", "--json"]] },
     { name: "reading", files: withRules(KEEP), profiles: [demo()], steps: READS },
-    { name: "an empty browser", profiles: [profile({ lastWindow: 0 })], steps: [["tabs"], ["tabs", "--json"], ["groups", "--json"], ["open", NEWS], ["sync", "--rules", "/absent.yaml"]] },
+    { name: "an empty browser", differs: ["open without a window"], profiles: [profile({ lastWindow: 0 })], steps: [["tabs"], ["tabs", "--json"], ["groups", "--json"], ["open", NEWS], ["sync", "--rules", "/absent.yaml"]] },
     { name: "changes one after the other", files: withRules(DOCS), profiles: [demo()], steps: CHANGES.flatMap((args) => [insert(args, "--dry-run"), insert(args, "--json"), ["tabs"]]) },
     { name: "protected groups", files: withRules(KEEP), profiles: [demo()], steps: PROTECTED.flatMap((args) => [args, insert(args, "--dry-run"), insert(args, "--dry-run", "--force"), insert(args, "--json")]) },
     { name: "a relaxed protection", files: withRules(`protection: relaxed\n${KEEP}`), profiles: [demo()], steps: [...PROTECTED.map((args) => insert(args, "--dry-run", "--json")), ["sync", "--dry-run"], ["sync"], ["groups"]] },
@@ -161,8 +163,8 @@ export function scenarios() {
     ...["../../evil", "", "ABC", "a".repeat(33)].map((instance) => ({ name: `the wrong id ${instance}`, profiles: [demo({ hello: { result: { instance } } })], steps: [["tabs"]] })),
     { name: "a silent browser", profiles: [demo({ silent: ["state"] })], steps: [["tabs"]] },
     { name: "odd frames", profiles: [demo({ odd: ["", "not json", "[]", '{"id":5}', '{"id":"77","ok":true}', '{"id":"1"'] })], steps: [["tabs", "--json"]] },
-    { name: "control characters", profiles: [demo({ stored: { instance: "aaaa", name: `n${SIGN}` }, groups: [{ id: 10, windowId: 1, title: `t${SIGN}`, color: "blue" }, { id: 11, windowId: 1, title: "x", color: "red" }] })], steps: [["tabs"], ["groups"], ["profiles"], ["close", "3"]], differs: ["control characters"] },
-    { name: "control characters in JSON", profiles: [demo({ tabs: [tab(1, 1, NO_GROUP, "https://example.com", { title: `t${SIGN}\t\n\b\f` })], groups: [] })], steps: [["tabs", "--json"]], differs: ["control characters in JSON"] },
+    { name: "control characters", profiles: [demo({ stored: { instance: "aaaa", name: `n${SIGN}` }, groups: [{ id: 10, windowId: 1, title: `t${SIGN}`, color: "blue" }, { id: 11, windowId: 1, title: "x", color: "red" }] })], steps: [["tabs"], ["groups"], ["profiles"], ["close", "3"]] },
+    { name: "control characters in JSON", profiles: [demo({ tabs: [tab(1, 1, NO_GROUP, "https://example.com", { title: `t${SIGN}\t\n\b\f` })], groups: [] })], steps: [["tabs", "--json"]] },
     { name: "other controls in JSON", profiles: [demo({ tabs: [tab(1, 1, NO_GROUP, "https://example.com", { title: "\x01\x1b\t\n\b\f\u2028\u2029\ufeff\u00a0" })], groups: [] })], steps: [["tabs", "--json"]] },
     {
       name: "lines from another program", profiles: [demo()],
@@ -172,7 +174,7 @@ export function scenarios() {
         `{"id":"${"x".repeat(1 << 20)}"}`, `{"id":"13","op":"apply","args":{"a":"${"<".repeat(300_000)}"}}`,
       ].map((line) => ({ socket: "aaaa.sock", ask: `${line}\n` })),
     },
-    { name: "wrong lines from another program", profiles: [demo()], steps: ["not json", "", '{"id":1}', "[1]", '{"id":"1"'].map((line) => ({ socket: "aaaa.sock", ask: `${line}\n` })), differs: ["text of a JSON error"], side: "host" },
+    { name: "wrong lines from another program", profiles: [demo()], steps: ["not json", "", '{"id":1}', "[1]", '{"id":"1"'].map((line) => ({ socket: "aaaa.sock", ask: `${line}\n` })) },
     { name: "a host without a browser", steps: ["", "\x01", "\xff\xff\xff\xff", "\x05\x00\x00\x00{}", "\x05\x00\x00\x00", "\x00\x00\x00\x00"].map((host) => ({ host })) },
     { name: "a host with a link for its folder", files: { "<CONFIG>/marshal/run": { link: "other" }, "other/x": "" }, steps: [{ host: "" }, ["tabs"], ["doctor"]] },
     { name: "a folder that others can open", modes: { "<CONFIG>/marshal/run": 0o755 }, steps: [["tabs"], ["doctor"], { host: "" }, ["tabs"]] },
@@ -182,30 +184,30 @@ export function scenarios() {
       name: "install and uninstall", files: { ...STARTED, ...withRules(KEEP) }, profiles: [demo()],
       steps: [["doctor"], ["install", "--dry-run"], ["install", "--dry-run", "--json"], ["install"], ["install", "--json"], ["install", "--browser", "brave", "--browser", "vivaldi"], ["doctor"], ["doctor", "--json"], ["uninstall", "--dry-run", "--json"], ["uninstall"], ["uninstall", "--json"]],
     },
-    { name: "the files of an installation", files: STARTED, steps: [["install"]] },
+    { name: "the files of an installation", differs: ["the extension"], files: STARTED, steps: [["install"]] },
     { name: "the files after uninstall", files: { ...STARTED, "<CONFIG>/marshal/extension/notes.txt": "mine" }, steps: [["install"], ["uninstall"]] },
     {
-      name: "another program is registered", files: { ...STARTED, "other/marshal": "", [MANIFEST(CHROME)]: '{"path": "<HOME>/other/marshal"}', [MANIFEST(CHROMIUM)]: '{"path": "/gone/marshal"}' },
+      name: "another program is registered", differs: ["the extension"], files: { ...STARTED, "other/marshal": "", [MANIFEST(CHROME)]: '{"path": "<HOME>/other/marshal"}', [MANIFEST(CHROMIUM)]: '{"path": "/gone/marshal"}' },
       steps: [["doctor"], ["install"], ["uninstall"], ["install", "--force", "--dry-run"], ["install", "--force"], ["doctor"]],
     },
-    { name: "a broken registration", files: { ...STARTED, [MANIFEST(CHROME)]: "{broken", [MANIFEST(CHROMIUM)]: '{"path": 5}' }, steps: [["doctor"], ["install"], ["doctor"]] },
-    { name: "an old extension on the disk", files: { ...STARTED, "<CONFIG>/marshal/extension/background.js": "old" }, steps: [["doctor"], ["install"], ["doctor"]] },
+    { name: "a broken registration", differs: ["the extension"], files: { ...STARTED, [MANIFEST(CHROME)]: "{broken", [MANIFEST(CHROMIUM)]: '{"path": 5}' }, steps: [["doctor"], ["install"], ["doctor"]] },
+    { name: "an old extension on the disk", differs: ["the extension"], files: { ...STARTED, "<CONFIG>/marshal/extension/background.js": "old" }, steps: [["doctor"], ["install"], ["doctor"]] },
     { name: "no home", env: { HOME: null }, steps: [["tabs"], ["version"], { host: "" }] },
-    { name: "a home with odd slashes", env: { HOME: "<HOME>//./x/../" }, profiles: [demo()], steps: [["tabs", "--help"], ["doctor"], ["install", "--browser", "chrome"]], differs: ["path of the home folder"] },
+    { name: "a home with odd slashes", differs: ["the extension"], env: { HOME: "<HOME>//./x/../" }, profiles: [demo()], steps: [["tabs", "--help"], ["doctor"], ["install", "--browser", "chrome"]] },
     { name: "a home with a long path", home: "h".repeat(90), steps: [["tabs"], ["doctor"], { host: "" }] },
-    { name: "a home with a space and <&>", home: "a b<&>", files: STARTED, profiles: [demo()], steps: [["install"], ["doctor"], ["tabs"]] },
-    { name: "a config folder of its own", env: { XDG_CONFIG_HOME: "<HOME>/own" }, steps: [["doctor"], ["install", "--browser", "chrome"]] },
+    { name: "a home with a space and <&>", differs: ["the extension"], home: "a b<&>", files: STARTED, profiles: [demo()], steps: [["install"], ["doctor"], ["tabs"]] },
+    { name: "a config folder of its own", differs: ["the extension"], env: { XDG_CONFIG_HOME: "<HOME>/own" }, steps: [["doctor"], ["install", "--browser", "chrome"]] },
     { name: "a rules file without access", files: withRules(KEEP), modes: { ".config/marshal": 0o000 }, profiles: [demo()], steps: [["close", "1"], ["sync"], ["doctor"]] },
   ];
   for (const [name, text] of Object.entries(YAML)) {
-    list.push({ name: `rules: ${name}`, files: withRules(text), profiles: [demo()], steps: [["sync", "--dry-run"], ["close", "--dry-run", "4"], ["doctor"], ["sync"]] });
+    list.push({ name: `rules: ${name}`, files: withRules(text), profiles: [demo()], steps: [["sync", "--dry-run"], ["close", "--dry-run", "4"], ["doctor"], ["sync"]] , differs: name === "unknown key in a group" ? ["an unknown key in a group"] : [] });
   }
   for (const [name, text] of Object.entries(BROKEN_YAML)) {
-    list.push({ name: `broken rules: ${name}`, files: withRules(text), steps: [["sync"], ["close", "1"], ["doctor"]], differs: ["text of a YAML error"] });
+    list.push({ name: `broken rules: ${name}`, files: withRules(text), steps: [["sync"], ["close", "1"], ["doctor"]] });
   }
   for (let seed = 0; seed < 60; seed++) {
     const { rules, scene } = random(seed);
-    list.push({ name: `random strip ${seed}`, files: withRules(rules), profiles: [scene], steps: [["sync", "--dry-run", "--json"], ["sync", "--json"], ["sync"], ["groups", "--json"], ["tabs"], ["close", "--dry-run", "--json", "1", "2"]] });
+    list.push({ name: `random strip ${seed}`, files: withRules(rules), profiles: [scene], steps: [["sync", "--dry-run", "--json"], ["sync", "--json"], ["sync"], ["groups", "--json"], ["tabs"], ["close", "--dry-run", "--json", "1", "2"]] , differs: OTHER_PLANS.includes(seed) ? ["another plan of sync"] : [] });
   }
   return list;
 }

@@ -10,10 +10,11 @@ export class FakeBrowser {
     this.lastWindow = lastWindow;
     this.nextTab = 1000;
     this.nextGroup = 2000;
+    this.nextWindow = 3000;
     const bind = (names) => Object.fromEntries(Object.entries(names).map(([name, run]) => [name, async (...args) => run.apply(this, args)]));
     this.tabs = bind({ get: this.tab, query: this.queryTabs, create: this.create, group: this.join, remove: this.remove, move: this.move, update: this.updateTab, reload: this.tab });
     this.tabGroups = bind({ get: this.group, query: () => this.groupList, update: this.updateGroup, move: this.moveGroup });
-    this.windows = bind({ getLastFocused: () => ({ id: this.lastWindow }) });
+    this.windows = bind({ getLastFocused: () => ({ id: this.lastWindow }), create: this.createWindow });
   }
 
   tab(id) {
@@ -51,6 +52,11 @@ export class FakeBrowser {
     const tab = { id: this.nextTab++, windowId, groupId: NO_GROUP, url, pinned: false };
     this.list.push(tab);
     return tab;
+  }
+
+  createWindow({ url }) {
+    const id = this.nextWindow++;
+    return { id, tabs: [this.create({ url, windowId: id })] };
   }
 
   remove(ids) {

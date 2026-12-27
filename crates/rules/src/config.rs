@@ -62,7 +62,7 @@ impl Config {
         let mut file = File::default();
         let mut mistakes = Mistakes::default();
         if let Some(node) = node {
-            node.fields("rules.Config", true, &mut mistakes, |key, value, mistakes| file.field(key, value, mistakes));
+            node.fields("rules.Config", &mut mistakes, |key, value, mistakes| file.field(key, value, mistakes));
         }
         if !mistakes.0.is_empty() {
             return Err(whole(format!("yaml: unmarshal errors:\n  {}", mistakes.0.join("\n  "))));
@@ -175,7 +175,7 @@ impl File {
 
 fn group_rule(node: &Node, mistakes: &mut Mistakes) -> Option<(usize, GroupRule)> {
     let mut group = GroupRule::default();
-    let is_group = node.fields("rules.plain", false, mistakes, |key, value, mistakes| {
+    let is_group = node.fields("rules.GroupRule", mistakes, |key, value, mistakes| {
         match key {
             "name" => group.name = value.text(mistakes).unwrap_or_default(),
             "color" => group.color = value.text(mistakes).unwrap_or_default(),
@@ -269,6 +269,10 @@ mod tests {
             (after("protection: soft\n"), "unknown protection \"soft\", use strict or relaxed"),
             (after("protected: [\"P\"]\n"), ":3: group \"PR\" has a protected prefix"),
             ("group:\n  - name: PR\n".into(), "field group not found"),
+            (
+                "groups:\n  - name: PR\n    colour: red\n    match: [\"example.com/**\"]\n".into(),
+                "line 3: field colour not found",
+            ),
             ("protected: keep\n".into(), "line 1: cannot unmarshal !!str `keep` into []string"),
             ("groups: {a: [\n".into(), "yaml: line "),
         ] {
