@@ -24,7 +24,9 @@ fn main() {
     println!("cargo::rustc-env=MARSHAL_COMMIT={}", ask(&["rev-parse", "HEAD"]));
     let time = ask(&["show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "HEAD"]);
     println!("cargo::rustc-env=MARSHAL_TIME={time}");
-    println!("cargo::rustc-env=MARSHAL_MODIFIED={}", !ask(&["status", "--porcelain"]).is_empty());
+    // `cargo install --git` leaves a file of its own in the checkout.
+    let modified = ask(&["status", "--porcelain"]).lines().any(|line| line != "?? .cargo-ok");
+    println!("cargo::rustc-env=MARSHAL_MODIFIED={modified}");
 
     let rustc = env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
     let version = output(Command::new(rustc).arg("--version")).unwrap_or_default();
