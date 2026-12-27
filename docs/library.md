@@ -5,8 +5,8 @@ and the guard of the protected groups. Both come from the repository:
 
 ```toml
 [dependencies]
-marshal-client = { git = "https://github.com/kLkA/marshal", tag = "v0.1.0" }
-marshal-rules = { git = "https://github.com/kLkA/marshal", tag = "v0.1.0" }
+marshal-client = { git = "https://github.com/kLkA/marshal", tag = "v0.0.3" }
+marshal-rules = { git = "https://github.com/kLkA/marshal", tag = "v0.0.3" }
 ```
 
 This program prints the plan of a rules file and applies it:
@@ -42,7 +42,7 @@ fn main() -> Result<(), Error> {
 
 ## From the Go package
 
-The Go packages of the versions 0.0.x are replaced by these crates. `github.com/klka/marshal@v0.0.2` stays available without changes, and it
+The Go packages of the versions 0.0.1 and 0.0.2 are replaced by these crates. `github.com/klka/marshal@v0.0.2` stays available without changes, and it
 works with the programs of protocol version 2.
 
 | Go | Rust |

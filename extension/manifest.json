@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "marshal",
-  "version": "0.1.0",
+  "version": "0.0.3",
   "description": "Executes the tab commands of the marshal command-line tool.",
   "minimum_chrome_version": "120",
   "incognito": "not_allowed",

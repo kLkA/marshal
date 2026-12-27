@@ -59,7 +59,7 @@ An AI coding agent can lead you through these steps, see [Plugin for Claude Code
    sh install-marshal.sh
    ```
 
-   When `~/.local/bin` is not in your `PATH`, the script prints the line to add. `MARSHAL_VERSION=0.1.0` before `sh` takes this
+   When `~/.local/bin` is not in your `PATH`, the script prints the line to add. `MARSHAL_VERSION=0.0.3` before `sh` takes this
    version, and `MARSHAL_INSTALL_DIR=/full/path` takes another folder. The browser remembers the path of the program, so
    take a folder that stays. You can also [build the program with Rust](#build-with-rust).
 
@@ -86,7 +86,7 @@ An AI coding agent can lead you through these steps, see [Plugin for Claude Code
 
    ```console
    $ marshal doctor
-   marshal v0.1.0, protocol 2, /home/ada/.local/bin/marshal
+   marshal v0.0.3, protocol 2, /home/ada/.local/bin/marshal
    ok       extension files: /home/ada/.config/marshal/extension
    ok       registered in chrome: /home/ada/.config/google-chrome/NativeMessagingHosts/io.github.klka.marshal.json
    ok       connected profile: 5f0c2d9a71b3e846 (Google Chrome, id 5f0c2d9a71b3e846)
@@ -132,7 +132,7 @@ cargo install --git https://github.com/kLkA/marshal marshal
 marshal version
 ```
 
-It puts the program into `~/.cargo/bin`, which must be in your `PATH`. `--tag v0.1.0` takes this version, and without it you get the
+It puts the program into `~/.cargo/bin`, which must be in your `PATH`. `--tag v0.0.3` takes this version, and without it you get the
 newest state of the code. The browser remembers the path of the program: after a change from another folder, run
 `marshal install --force`.
 
@@ -266,7 +266,7 @@ Every command has `--json`, and the exit code says what to do. [Commands](docs/c
 ## Rust library
 
 The crate `marshal-client` reads and changes the tabs from a Rust program, and `marshal-rules` has the planner of `sync`.
-[Rust library](docs/library.md) shows a whole program. The Go package of the versions 0.0.x is gone: it stays available as
+[Rust library](docs/library.md) shows a whole program. The Go package of the versions 0.0.1 and 0.0.2 is gone: it stays available as
 `github.com/klka/marshal@v0.0.2`, and a program in any language can use the commands with `--json`.
 
 ## How it works
@@ -337,11 +337,11 @@ groups" and "Communicate with cooperating native applications". An unpacked exte
 
 ## Versions
 
-The project has the version 0.x: a minor version can change commands, flags, exit codes, JSON and the Rust library, and
-[CHANGELOG.md](CHANGELOG.md) names each change with the step to do. A patch version changes none of them.
+The project has the version 0.0.x: every version can change commands, flags, exit codes, JSON and the Rust library, and
+[CHANGELOG.md](CHANGELOG.md) names each change with the step to do.
 
-- **JSON:** a new field can come with any version. A field is removed or changes its meaning only with a minor
-  version.
+- **JSON:** a new field can come with any version. When a field is removed or changes its meaning, the
+  changelog says so.
 - **Rules file:** an unknown key is an error, so no rule is silently ignored.
 - **Protocol:** one number for the messages. It is raised when parts from before and after a change do not work
   together, and then the extension must be reloaded.

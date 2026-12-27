@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.1.0 - 2026-12-27
+## 0.0.3 - 2026-12-27
 
 The program is written in Rust now. The commands, flags, exit codes, the rules file, the folders and the protocol stay the same,
-and a command and a host of 0.0.x and 0.1.0 work together.
+and a command and a host of older versions and of 0.0.3 work together.
 
 - **The Go library is gone.** The packages `github.com/klka/marshal` and `github.com/klka/marshal/rules` stay available in the version
   v0.0.2 and get no more changes. The Rust crates `marshal-client` and `marshal-rules` replace them, see
@@ -14,6 +14,7 @@ and a command and a host of 0.0.x and 0.1.0 work together.
 - A control character in a title, an address or a name is shown as `\x1b` and so on, and with `--json` always as a code. A page cannot
   control your terminal with its title any more.
 - The text of an error in the YAML or JSON syntax is another one. The line in the file and the exit code are the same.
+- `install` replaces each file in one step, so the browser never reads half of a file.
 - To update: run the line of the [installation](README.md#install), then `marshal install`, and click the reload button of `marshal` in
   `chrome://extensions`.
 
