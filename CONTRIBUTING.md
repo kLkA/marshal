@@ -34,6 +34,40 @@ of one build and the host of the other. Run it before a release against the last
 To try a change in your own browser, run `target/fast/marshal install`. When another copy is
 installed, this needs `--force`, and the browser then starts `target/fast/marshal`.
 
+## What the tests cover
+
+- The planner, the masks, the rules file and the guard have table tests and random tests. The random tests use a second
+  model of the tab strip, written apart from the one of the program.
+- The host runs in the tests over a temporary socket with a fake extension.
+- `test/compare` runs two builds of the program, with the real `background.js` over a fake browser interface, and compares everything that can be seen.
+- The commands run against a fake browser, which is the model of the tab strip behind the messages. The commands of the README and the guide run in the same way, and their output is compared.
+- `docs/use-cases.md` runs in a shell with the real program, a real host and a fake browser behind it.
+- The extension runs in Node.js with a fake `chrome` object.
+- Two tests start a real browser with its own home folder. One goes the whole way: install, connect, change tabs, sync, a
+  second profile, uninstall. The other one runs `test/strip_cases.json`. They run only when a binary is named.
+
+These statements hold for `sync` and are tested with random tab strips: the plan for the result of a plan is empty, a tab in a
+protected group keeps its group, its window and its neighbours, and the guard accepts every plan.
+
+## The crates
+
+```text
+crates/protocol/          messages, errors, Browser, Transport, the unix sockets and their lock
+crates/client/            finds the profiles, talks to one of them         public
+crates/rules/             rules file, planner, guard, model of the strip   public
+crates/host/              native messaging frames, the way from the socket to the extension
+crates/setup/             table of browsers, install, uninstall, doctor
+crates/cli/               the commands, their output and exit codes
+crates/marshal/           the program: command mode and host mode, and the files that it carries
+crates/testing/           a fake browser for the tests
+extension/                the files of the extension
+examples/, skills/        rules file, library program, instructions for AI agents
+```
+
+The crates are small so that they build side by side. The dependencies go one way: `protocol` is below `client`, `rules` and `host`,
+these are below `setup` and `cli`, and `marshal` puts all together. A `dyn` trait stands at each border that can have another
+implementation. There is no async code: a host has one thread for the extension and one for each connection.
+
 ## Rules for a change
 
 - A change has a test that fails without it.

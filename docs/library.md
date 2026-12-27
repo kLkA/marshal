@@ -40,6 +40,16 @@ fn main() -> Result<(), Error> {
 - `Client::connect` takes any `Transport`. The fake browser of the tests, [`crates/testing`](../crates/testing/src/lib.rs), is one in memory.
 - Titles, names and addresses are foreign text. `marshal_client::text::clean` makes them safe for a terminal.
 
+## What you can replace
+
+- **`Transport`** finds the running profiles and carries one request to one of them. `Sockets` is the one for the host.
+- **`Browser`** has `state` and `apply`. The planner and the guard need only this, so a browser that needs no extension can implement
+  it directly.
+- **`Config`** is the rules file as data. A program can fill it without a file.
+
+`build` is a pure function: state and rules in, list of steps out. The guard runs the steps on a model of the tab strip and refuses
+the whole request when one of them touches a protected group. [Protocol](protocol.md) has every step.
+
 ## From the Go package
 
 The Go packages of the versions 0.0.1 and 0.0.2 are replaced by these crates. `github.com/klka/marshal@v0.0.2` stays available without changes, and it

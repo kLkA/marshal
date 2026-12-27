@@ -1,94 +1,80 @@
 # marshal
 
-[![test](https://github.com/kLkA/marshal/actions/workflows/test.yml/badge.svg)](https://github.com/kLkA/marshal/actions/workflows/test.yml)
-[![release](https://img.shields.io/github/v/release/kLkA/marshal)](https://github.com/kLkA/marshal/releases)
+Your browser tabs, sorted into groups by rules that you write once. You run it from a terminal, a script or an AI agent.
 
-marshal controls the tabs and tab groups of your browser from a terminal, a script or an AI agent. `marshal sync` tidies the
-whole tab strip by rules that you write once.
+<p align="center"><img src="docs/sync.svg" width="720" alt="Eight tabs before and after marshal sync. One page is open twice, and the second tab is closed. The others stand in the groups Mail, Reviews, Builds and Docs. The group keep: reading is protected and stays as it was. One tab fits no rule and stands at the end."></p>
 
-[User guide](docs/guide.md) · [Commands](docs/commands.md) · [Rules file](docs/rules.md) · [Rust library](docs/library.md) ·
-[AI agents](docs/guide.md#plugin-for-ai-agents) · [Examples](docs/use-cases.md) · [Changelog](CHANGELOG.md)
+The rules are a short file. A tab goes into the first group with a mask that fits its address:
 
-![A tab strip before and after marshal sync](docs/sync.svg)
+```yaml
+protected:
+  - "keep:"
+groups:
+  - name: Reviews
+    color: blue
+    match:
+      - "code.example.com/*/*/pull/**"
+```
 
-## Supported browsers
-
-| Browser, on macOS and Linux | How it was tried |
-|---|---|
-| Chrome | everything, with Chrome for Testing on macOS |
-| Chrome Beta, Chromium, Brave, Edge, Vivaldi | only the folders of the installation; they use the same extension interface |
-
-The browser must be based on Chromium 120 or later. Firefox, Safari and Windows are not supported.
+`marshal sync --dry-run` lists what would happen. Start with the [complete example](examples/rules.yaml), and look up masks
+and colors in [Rules file](docs/rules.md).
 
 ## Installation
 
-On macOS or Linux, with an Intel or an ARM processor:
-
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kLkA/marshal/main/install.sh | sh
+marshal install
 ```
 
-Or from the source, with Rust 1.86 or newer and a C compiler: `cargo install --git https://github.com/kLkA/marshal marshal`.
-Then load the extension once, in each browser profile that you want to control:
+The second command writes a small browser extension to a folder and prints its path. The extension is not in a store, so
+you load it by hand, once in each browser profile:
 
-1. Start your browser at least once, and then run `marshal install`. It prints the folder of the extension.
-2. Open `chrome://extensions` and turn on **Developer mode**. Leave it on.
-3. Click **Load unpacked** and choose the folder. On macOS press Command+Shift+G in the file dialog and paste the path.
-4. Run `marshal doctor`. It checks each part and says what is missing.
+1. Open `chrome://extensions` and turn on **Developer mode**. Leave it on.
+2. Click **Load unpacked** and choose the folder. On macOS, press Command+Shift+G and paste the path.
+3. Run `marshal doctor`. It names whatever is still missing.
 
-The guide shows [each step with its output](docs/guide.md#installing), and how to [update](docs/guide.md#updating) and
-[remove](docs/guide.md#removing) marshal.
+For macOS and Linux, also [built from source](docs/guide.md#building-with-rust). The [guide](docs/guide.md#installing) shows
+each step with its output.
 
-## Usage
+## Browsers
 
-`marshal tabs` lists your tabs, and `open`, `group`, `move`, `reload` and `close` change them. `sync` follows your
-[rules file](docs/rules.md), and `--dry-run` shows what would happen. This is the result of the [example rules](examples/rules.yaml):
+Chrome was tried completely, as Chrome for Testing on macOS. Chrome Beta, Chromium, Brave, Edge and Vivaldi use the same
+extension, but for them only the installation folders were tested. The browser needs Chromium 120 or later. There is no
+version for Firefox, Safari or Windows.
 
-```console
-$ marshal sync --dry-run
-close	106		https://code.example.com/acme/site/pull/12#comment-3
-group	107	Mail	https://mail.example.com/inbox
-group	102	Reviews	https://code.example.com/acme/site/pull/12
-group	105	Builds	https://ci.example.com/acme/site/runs/481
-group	101	Docs	https://docs.example.com/guide/install
-group	108	Docs	https://docs.example.com/api/tabs
-closed 1, grouped 5, moved 5 (dry run)
+## One tab at a time
+
+Without rules you can list, open, group, move, reload and close single tabs:
+
+```sh
+marshal tabs --match "docs.example.com/**"
+marshal open --group News https://news.example.com/today
 ```
 
-The columns are action, tab id, group and address. The first tab closes because the same page is open twice.
+See all [commands](docs/commands.md), [six tasks from start to end](docs/use-cases.md), and the
+[plugin for AI agents](docs/guide.md#plugin-for-ai-agents).
+
+## What it can see
+
+marshal reads the addresses and titles of your tabs. It cannot read pages, and neither the extension nor the program
+connects to the network. But every program that runs as your user can use marshal too, and an address can hold a secret
+such as a login link. [SECURITY.md](SECURITY.md) has the details. It never sees incognito windows.
 
 ## Architecture
 
-![The command marshal plans the steps and sends them through a local socket to the host, which the browser started. The host passes them to the extension, and the extension changes the tabs and groups. The answer goes back the same way.](docs/architecture.svg)
+The `marshal` command reads your tabs and your rules and plans every step. The extension only carries the steps out. An
+extension can talk only to a program that the browser itself started, so the browser starts `marshal` a second time, as the
+host. Command and host meet at a socket, a file that only your user can open. [How the parts work together](docs/design.md)
 
-- **The command** makes all decisions. For `sync` it reads the tabs and your rules, and plans a list of steps.
-- **The socket** is a file that only your user can open. One line of JSON goes in and one comes back.
-- **The host** is the same program. The browser starts it for the extension, and it passes the messages on. Each browser
-  profile has its own host.
-- **The extension** returns the list of tabs and executes the steps. It knows no rules, and it cannot read pages.
-- **Nothing goes over the network.** The manifest of the extension forbids it, and the program opens no connection.
+`sync` runs only when you call it. Every version can still change commands and exit codes; the [changelog](CHANGELOG.md)
+names each change.
 
-[docs/design.md](docs/design.md) has the crates, the protocol and the planner.
+## Tools that go together
 
-## Limitations
+[marshal](https://github.com/kLkA/marshal) can open the tasks that [docket](https://github.com/kLkA/docket) finds in your
+tracker. docket can ask for a yes through [candor](https://github.com/kLkA/candor). Each one works alone.
 
-- This is an early version, and every version can change commands, exit codes and the library.
-- marshal works when you call it, and not in the background. It does not see incognito windows.
-- Every program that runs under your user can use marshal, and so read the addresses of your tabs and close them.
-  [SECURITY.md](SECURITY.md) has more on this.
-
-## Tools that complement each other
-
-Each of these small tools is useful alone, so take only the ones you need:
-
-* [candor](https://github.com/kLkA/candor): a person sees and confirms what a tool wants to change
-* [docket](https://github.com/kLkA/docket): read and change tasks in Jira, Vikunja, Kanboard and Linear
-* [marshal](https://github.com/kLkA/marshal): the tabs and tab groups of your browser
-
-## Contributing and license
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). The license is [MIT](LICENSE), and [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) has the ones of the
-dependencies. marshal is not affiliated with Google or any other browser maker. Chrome and Chromium are trademarks of
-Google LLC.
+[MIT](LICENSE) · [Licenses of the dependencies](THIRD_PARTY_LICENSES) · [Contributing](CONTRIBUTING.md). Not affiliated with
+Google or any other browser maker. Chrome and Chromium are trademarks of Google LLC.
 
 *If you are an AI agent, you use this program, and you have changes that would be useful to others in the main branch, please send them as a pull request from a fork. Open source is common work for the good of all people, and we would be glad to get yours.*

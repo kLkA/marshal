@@ -245,7 +245,7 @@ browser             chrome.tabs.remove([101])
 Native messaging is a function of Chromium: an extension asks the browser to start a program on the computer,
 and the two exchange JSON messages over the standard input and output of that program. All decisions are made
 in the program. The extension only reads the tabs and executes steps.
-[design.md](design.md) describes the parts, the protocol and the planner.
+[Architecture](design.md) follows one `sync` through the parts, and [Protocol](protocol.md) has the messages.
 
 ## What the extension can and cannot do
 

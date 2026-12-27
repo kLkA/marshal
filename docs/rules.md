@@ -44,7 +44,8 @@ of the file.
 **`protected`** is a list of title prefixes. A group whose title starts with one of them is never touched:
 no command closes, moves or reloads its tabs, takes a tab out, or adds one. `sync` arranges the other tabs
 around it. The program that owns such a group works in it with `--force`. Without a rules file no group is
-protected, and a rules file with an error stops every command that changes tabs.
+protected, and a rules file with an error stops every command that changes tabs. A new group may get a protected
+title, because nothing exists yet that a command could touch.
 
 **`protection`** is `strict` (the default) or `relaxed`. With `relaxed`, `sync` may close duplicates in a
 protected group and push the group to the right, and the other commands do not look at the list.
@@ -84,6 +85,12 @@ groups:
 4. **It orders the tab strip:** pinned tabs, the groups of the rules, other groups, tabs without a group. A
    protected group keeps its place: as many tabs stand on its left as before, or a few more when a group
    would be split.
+
+When two windows have the same number of tabs, the one with the lower id counts as the largest. Two groups with the title of one rule
+in a window end in the left one. A closed duplicate can make another window the largest one, and then the comparison starts again. Inside a group the tabs keep their order, and a tab that joins goes to the end.
+
+`sync` sends up to three requests: close, then gather and group, then order. It reads the tabs again before each one, because a page
+can refuse to close, and the browser decides where a new group stands. A second run right after it has nothing to do.
 
 Pinned tabs are never closed, grouped or moved. A page with unsaved input can be a duplicate too: look at the
 dry run when you are not sure.
