@@ -15,31 +15,20 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      GOTOOLCHAIN: local
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - name: Format
-        run: test -z "$(gofmt -l .)"
-      - name: install the shells
+      - run: rustup toolchain install 1.86.0 --profile minimal && rustup default 1.86.0
+      - name: Install the shells
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y zsh fish
-      - name: Vet and test
-        run: make test
+      - run: make test
         env:
           REQUIRE_SHELLS: ${{ runner.os == 'Linux' && '1' || '' }}
-      - name: Build
-        run: make build
-      - name: The code builds on Windows, where the program says that it does not work
-        run: GOOS=windows go vet ./...
-      - name: Fuzz the frames and the masks
-        if: matrix.os == 'ubuntu-latest'
+      - name: The way of a stranger
         run: |
-          go test -run '^$' -fuzz FuzzReadFrame -fuzztime 20s ./internal/host
-          go test -run '^$' -fuzz FuzzMask -fuzztime 20s ./rules
+          cargo install --locked --path crates/marshal --root "$RUNNER_TEMP/program"
+          "$RUNNER_TEMP/program/bin/marshal" version
+      - run: test/install_test.sh
 
   extension:
     runs-on: ubuntu-latest

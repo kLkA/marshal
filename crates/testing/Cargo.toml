@@ -1,0 +1,19 @@
+[package]
+name = "marshal-testing"
+description = "Fake browser for the tests of marshal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+marshal-protocol.workspace = true
+marshal-rules.workspace = true
+
+[dev-dependencies]
+marshal-client.workspace = true

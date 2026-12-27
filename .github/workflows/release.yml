@@ -1,0 +1,108 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag is the version in Cargo.toml
+        id: version
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "marshal") | .version')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::the tag is $GITHUB_REF_NAME, and the version of the crate marshal is $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: The changelog has an entry for it
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '/^## /{on = $2 == v; next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+      - run: test/install_test.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+  build:
+    needs: check
+    strategy:
+      matrix:
+        # Each program is built and started on its own kind of computer. install.sh asks for these names, also the
+        # install.sh of older versions, so they never change.
+        include:
+          - { name: darwin-arm64, target: aarch64-apple-darwin, os: macos-26 }
+          - { name: darwin-amd64, target: x86_64-apple-darwin, os: macos-26-intel }
+          - { name: linux-amd64, target: x86_64-unknown-linux-musl, os: ubuntu-26.04 }
+          - { name: linux-arm64, target: aarch64-unknown-linux-musl, os: ubuntu-26.04-arm }
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+      NAME: marshal-${{ needs.check.outputs.version }}-${{ matrix.name }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup target add "$TARGET"
+      - run: cargo build --release --locked --package marshal --target "$TARGET"
+      - name: The program needs no library of the system
+        if: runner.os == 'Linux'
+        run: |
+          headers=$(readelf --program-headers "target/$TARGET/release/marshal")
+          if grep INTERP <<< "$headers"; then exit 1; fi
+      - name: The program starts and knows its version
+        run: |
+          answer=$("target/$TARGET/release/marshal" version)
+          echo "$answer"
+          grep -F "marshal v$VERSION, commit ${GITHUB_SHA::7}, " <<< "$answer"
+          if grep modified <<< "$answer"; then exit 1; fi
+      - name: Pack
+        env:
+          COPYFILE_DISABLE: 1 # no ._ files from the tar of macOS
+        run: |
+          mkdir "$NAME"
+          cp "target/$TARGET/release/marshal" LICENSE THIRD_PARTY_LICENSES README.md "$NAME"
+          tar -czf "$NAME.tar.gz" "$NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: program-${{ matrix.name }}
+          path: ${{ env.NAME }}.tar.gz
+          if-no-files-found: error
+  attest:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # a short-lived certificate for the signature
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: program-*
+          merge-multiple: true
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: marshal-*.tar.gz
+  release:
+    needs: [check, attest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # makes the release
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+      - run: sha256sum marshal-*.tar.gz > checksums.txt
+      - name: All four programs are there
+        run: test "$(wc -l < checksums.txt)" -eq 4
+      - run: gh release create "v$VERSION" --verify-tag --title "marshal $VERSION" --notes-file notes.md marshal-*.tar.gz checksums.txt

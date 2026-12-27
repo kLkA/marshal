@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const FILES = fileURLToPath(new URL("../internal/extension/files", import.meta.url));
+const FILES = fileURLToPath(new URL("../extension", import.meta.url));
 const nothing = { addListener() {} };
 
 // importFresh runs a script of the extension from a new copy, as after a start of the browser.

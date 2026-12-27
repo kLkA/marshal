@@ -112,7 +112,7 @@ for unknown in "FreeBSD amd64" "Linux riscv64" "MINGW64_NT-10.0 x86_64"; do
 	run 1
 	nothing
 	prints "there is no program for $unknown"
-	prints "build it with Go"
+	prints "build it with Rust"
 done
 
 start "an update"

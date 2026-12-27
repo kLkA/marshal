@@ -2,25 +2,26 @@
 
 ## The parts
 
-All decisions are made in the Go program. The browser extension is input and output only: it returns the state of the
+All decisions are made in the program. The browser extension is input and output only: it returns the state of the
 browser and executes a list of steps. It holds no rules.
 
 ```text
-marshal (package)       messages, Browser, Transport, Client        public
-rules/                    rules file, planner, guard                  public
-cmd/marshal/            the program: command mode and host mode
-internal/cli/             the commands, their output and exit codes
-internal/setup/           table of browsers, install, uninstall, doctor
-internal/host/            native messaging frames, the way from the socket to the extension
-internal/extension/       the files of the extension inside the program
-internal/lock/            the lock file of a running host
-internal/strip/           a model of the tab strip that applies steps like the browser
-internal/browsertest/     a fake browser for the tests
+crates/protocol/          messages, errors, Browser, Transport, the unix sockets and their lock
+crates/client/            finds the profiles, talks to one of them         public
+crates/rules/             rules file, planner, guard, model of the strip   public
+crates/host/              native messaging frames, the way from the socket to the extension
+crates/setup/             table of browsers, install, uninstall, doctor
+crates/cli/               the commands, their output and exit codes
+crates/marshal/           the program: command mode and host mode, and the files that it carries
+crates/testing/           a fake browser for the tests
+extension/                the files of the extension
 examples/, skills/        rules file, library program, instructions for AI agents
 ```
 
-The imports go one way: `cmd` → `internal/cli` → `rules` → `marshal`. The two public packages know nothing about
-the command, the installation or the host.
+The crates are small so that they build side by side, and a change builds only the crates above it. The dependencies go one way:
+`protocol` is below `client`, `rules` and `host`, these are below `setup` and `cli`, and `marshal` puts all together. A
+`dyn` trait stands at each border that can have another implementation. There is no async code: a host has one thread for the
+extension and one for each connection.
 
 One binary works in two modes. The browser starts it with the origin of the extension
 (`chrome-extension://<id>/`) as the first argument: this is the host mode, which passes messages between the standard
@@ -28,11 +29,11 @@ input and output and a unix socket. Every other call is a command.
 
 ## What can be replaced
 
-- **`marshal.Transport`** finds the running profiles and carries one request to one of them. `Sockets` is the
+- **`Transport`** finds the running profiles and carries one request to one of them. `Sockets` is the
   implementation for the host. The tests of the commands use another one, which holds a fake browser in memory.
-- **`marshal.Browser`** has `State` and `Apply`. The planner and the guard need only this. `Client` implements it
+- **`Browser`** has `state` and `apply`. The planner and the guard need only this. `Client` implements it
   over a transport. A browser that needs no extension can implement it directly.
-- **The rules file** is data. A program can also fill `rules.Config` itself.
+- **The rules file** is data. A program can also fill `Config` itself.
 
 ### What a Firefox version would need
 
@@ -134,7 +135,7 @@ reports it as version 0.
 
 ## Protected groups
 
-`rules.Guard` wraps a `Browser`. Before each `Apply` it reads the state, runs the steps on the model of the tab strip,
+`Guard` wraps a `Browser`. Before each `apply` it reads the state, runs the steps on the model of the tab strip,
 and refuses the whole request when one of them names a tab of a protected group, moves such a group, or changes its
 list of tabs. The last check finds a tab that would be opened or dropped into the group. A new group can get a protected
 title, because nothing exists yet that could be touched.
@@ -150,7 +151,7 @@ it stops.
 
 ## Sync
 
-`rules.Build` is a pure function: state and rules in, list of steps out. After step 2, each window is planned on its own.
+`build` is a pure function: state and rules in, list of steps out. After step 2, each window is planned on its own.
 
 1. **Close duplicates.** Two tabs of a window are duplicates when their URLs are equal after the fragment is removed.
    A fragment that starts with `/` or `!` is a route of the page and stays in the comparison. One tab stays: a pinned
@@ -164,7 +165,7 @@ it stops.
    border between two groups where at least as many tabs stand on its left as before the grouping. No step moves it: the tabs
    that stand in its way are moved to the end and get their place from there.
 
-`rules.Sync` executes this in up to three requests: close, then gather and group, then order. It reads the state
+`sync` executes this in up to three requests: close, then gather and group, then order. It reads the state
 before each one, because a page can refuse to close, and the browser decides where a new group stands. When a step fails, the
 plan that it returns has the steps of all requests that were done, and the position in the error counts them in the same way.
 
@@ -182,6 +183,7 @@ a rule moves to the group of the rule. Two groups with the title of one rule in 
 - The planner, the masks, the rules file and the guard have table tests and random tests. The random tests use a second
   model of the tab strip, written apart from the one of the program.
 - The host runs in the tests over a temporary socket with a fake extension.
+- `test/compare` runs two builds of the program, with the real `background.js` over a fake browser interface, and compares everything that can be seen.
 - The commands run against a fake browser, which is the model of the tab strip behind the messages. The commands of the README run in the same way, and their output is compared.
 - `docs/use-cases.md` runs in a shell with the real program, a real host and a fake browser behind it.
 - The extension runs in Node.js with a fake `chrome` object.

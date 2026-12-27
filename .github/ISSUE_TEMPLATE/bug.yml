@@ -12,7 +12,7 @@ body:
     attributes:
       label: 'Version'
       description: 'What `marshal version` prints, and the name and version of the browser.'
-      placeholder: 'marshal v0.0.2, commit 1234567, go1.27, darwin/arm64; Chrome 140'
+      placeholder: 'marshal v0.1.0, commit 1234567, rust 1.86.0, darwin/arm64; Chrome 140'
       render: text
     validations:
       required: true

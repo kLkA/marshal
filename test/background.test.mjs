@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { importFresh, startExtension } from "./extension.mjs";
@@ -111,4 +113,12 @@ test("the first id does not cut the connection", async () => {
   const { send, connections } = await startExtension(oneTab());
   await send("hello");
   assert.equal(connections(), 1);
+});
+
+// The browser makes the id from the public key in the manifest, and starts the program only for this id.
+test("the key in the manifest gives the id that the program registers", () => {
+  const { key } = JSON.parse(readFileSync(new URL("../extension/manifest.json", import.meta.url)));
+  const digest = createHash("sha256").update(Buffer.from(key, "base64")).digest("hex").slice(0, 32);
+  const id = [...digest].map((digit) => "abcdefghijklmnop"[parseInt(digit, 16)]).join("");
+  assert.equal(id, "nlnpomfbfilnajimlcfmnleanckhfnfc");
 });

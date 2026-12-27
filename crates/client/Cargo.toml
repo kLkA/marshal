@@ -1,0 +1,23 @@
+[package]
+name = "marshal-client"
+description = "Read and change the tabs of a Chrome browser from a Rust program, through marshal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+marshal-protocol.workspace = true
+
+[dev-dependencies]
+marshal-rules.workspace = true
+marshal-testing.workspace = true
+
+[[example]]
+name = "library"
+path = "../../examples/library.rs"

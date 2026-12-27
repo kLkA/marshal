@@ -1,54 +1,57 @@
-# Go library
+# Rust library
 
-The package `marshal` has the messages and the client, the package `rules` has the planner as pure functions
-and the guard of the protected groups. This program prints the plan of a rules file and applies it:
+The crate `marshal-client` has the messages and the client. The crate `marshal-rules` has the planner as a function without side effects,
+and the guard of the protected groups. Both come from the repository:
 
-```go
-package main
+```toml
+[dependencies]
+marshal-client = { git = "https://github.com/kLkA/marshal", tag = "v0.1.0" }
+marshal-rules = { git = "https://github.com/kLkA/marshal", tag = "v0.1.0" }
+```
 
-import (
-	"context"
-	"fmt"
-	"log"
-	"os"
-	"time"
+This program prints the plan of a rules file and applies it:
 
-	"github.com/klka/marshal"
-	"github.com/klka/marshal/rules"
-)
+```rust
+use marshal_client::{Browser, Client, Error, Sockets};
+use marshal_rules::{build, sync, Config, Guard};
+use std::time::{Duration, Instant};
 
-func main() {
-	cfg, err := rules.Load(os.Args[1])
-	if err != nil {
-		log.Fatal(err)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	sockets, err := marshal.DefaultSockets()
-	if err != nil {
-		log.Fatal(err)
-	}
-	// The empty name takes the only profile. With several, the error lists them.
-	browser, err := marshal.Connect(ctx, sockets, "")
-	if err != nil {
-		log.Fatal(err)
-	}
-	state, err := browser.State(ctx)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println("plan:", rules.Build(state, cfg).Summary)
+fn main() -> Result<(), Error> {
+    let path = std::env::args().nth(1).expect("give the path of a rules file");
+    let config = Config::load(&path)?;
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let sockets = Sockets::of_this_user()?;
+    // The empty name takes the only profile. With several, the error lists them.
+    let browser = Client::connect(&sockets, "", deadline)?;
+    let state = browser.state(deadline)?;
+    println!("plan: {}", build(&state, &config).summary);
 
-	done, err := rules.Sync(ctx, rules.Guard(browser, cfg), cfg)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println("done:", done.Summary)
+    let guarded = Guard::new(&browser, &config);
+    let (done, result) = sync(&guarded, &config, deadline);
+    println!("done: {}", done.summary);
+    result
 }
 ```
 
-- `Client.Apply` sends steps without a check. `rules.Guard` adds the check of the protected groups.
-- When a step fails, the error is a `marshal.StepError` with the position of the step, the number of steps that are done
+- `Client::apply` sends steps without a check. `Guard` adds the check of the protected groups.
+- When a step fails, the error is `Error::Step` with the position of the step, the number of steps that are done
   and the ids of the tabs that were opened.
-- A step names a group by its id. `marshal.GroupOfStep` is the id of a group that an earlier step of the request makes.
-- `Connect` takes any `marshal.Transport`. [`example_test.go`](../example_test.go) has one in memory.
+- A step names a group by its id. `group_of_step` is the id of a group that an earlier step of the request makes.
+- `Client::connect` takes any `Transport`. The fake browser of the tests, [`crates/testing`](../crates/testing/src/lib.rs), is one in memory.
+- Titles, names and addresses are foreign text. `marshal_client::text::clean` makes them safe for a terminal.
+
+## From the Go package
+
+The Go packages of the versions 0.0.x are replaced by these crates. `github.com/klka/marshal@v0.0.2` stays available without changes, and it
+works with the programs of protocol version 2.
+
+| Go | Rust |
+|---|---|
+| `marshal.DefaultSockets()` | `Sockets::of_this_user()` |
+| `marshal.Connect(ctx, sockets, name)` | `Client::connect(&sockets, name, deadline)` |
+| `marshal.Profiles(ctx, sockets)` | `profiles(&sockets, deadline)` |
+| `client.State(ctx)`, `client.Apply(ctx, steps)` | `client.state(deadline)`, `client.apply(&steps, deadline)` |
+| `marshal.StepError`, `marshal.ErrNotConnected` and so on | the variants of `Error` |
+| `rules.Load(path)` | `Config::load(path)` |
+| `rules.Build(state, cfg)`, `rules.Sync(ctx, browser, cfg)` | `build(&state, &config)`, `sync(&browser, &config, deadline)` |
+| `rules.Guard(browser, cfg)` | `Guard::new(&browser, &config)` |
