@@ -14,7 +14,7 @@ publish = false
 [workspace.dependencies]
 libc = "0.2"
 # Without the default feature it has no decoder for old encodings. A rules file is UTF-8.
-yaml-rust2 = { version = "0.10", default-features = false }
+yaml-rust2 = { version = "0.13", default-features = false }
 marshal-protocol = { path = "crates/protocol" }
 marshal-client = { path = "crates/client" }
 marshal-rules = { path = "crates/rules" }

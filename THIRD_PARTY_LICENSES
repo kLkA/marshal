@@ -1,7 +1,7 @@
 The marshal program contains the code below. Each part with a choice of licenses is used under the MIT license.
 
 ================================================================================
-yaml-rust2 0.10.4 - MIT or Apache-2.0, https://github.com/Ethiraric/yaml-rust2
+yaml-rust2 0.13.2 - MIT or Apache-2.0, https://github.com/Ethiraric/yaml-rust2
 ================================================================================
 
 The MIT License (MIT)
@@ -28,7 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-hashlink 0.10.0 - MIT or Apache-2.0, https://github.com/kyren/hashlink
+hashlink 0.12.3 - MIT or Apache-2.0, https://github.com/kyren/hashlink
 ================================================================================
 
 This work is derived in part from the `linked-hash-map` crate, Copyright (c)
@@ -59,7 +59,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-hashbrown 0.15.5 - MIT or Apache-2.0, https://github.com/rust-lang/hashbrown
+hashbrown 0.17.2 - MIT or Apache-2.0, https://github.com/rust-lang/hashbrown
 ================================================================================
 
 Copyright (c) 2016 Amanieu d'Antras
@@ -89,7 +89,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-foldhash 0.1.5 - Zlib, https://github.com/orlp/foldhash
+foldhash 0.2.0 - Zlib, https://github.com/orlp/foldhash
 ================================================================================
 
 Copyright (c) 2024 Orson Peters
