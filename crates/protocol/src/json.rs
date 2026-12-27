@@ -1,5 +1,6 @@
 //! A small JSON reader and writer. The messages have few types, so a tree of values is enough.
 
+use crate::text::is_hidden;
 use std::fmt;
 
 /// A JSON value. A number keeps its text, and an object keeps the order of its members.
@@ -164,7 +165,8 @@ impl Value {
         self.written(Form { indent: true, html: true, terminal: false })
     }
 
-    /// Writes the output of a command, with the end of the line. It has no character that a terminal obeys.
+    /// Writes the output of a command, with the end of the line. A character that a terminal obeys or
+    /// that nobody can see is a code, so the value stays the same.
     pub fn to_output(&self) -> String {
         self.written(Form { indent: true, html: false, terminal: true }) + "\n"
     }
@@ -254,12 +256,14 @@ fn push(out: &mut String, c: char, form: Form) {
     let as_code = match c {
         '\0'..='\x1f' | '\u{2028}' | '\u{2029}' => true,
         '<' | '>' | '&' => form.html,
-        // JSON allows these control characters, and a terminal obeys them.
-        '\x7f'..='\u{9f}' => form.terminal,
-        _ => false,
+        // JSON allows these characters. A terminal obeys some of them, and nobody can see the others.
+        '\x7f' => form.terminal,
+        _ => form.terminal && is_hidden(c),
     };
     if as_code {
-        out.push_str(&format!("\\u{:04x}", u32::from(c)));
+        for unit in c.encode_utf16(&mut [0; 2]) {
+            out.push_str(&format!("\\u{unit:04x}"));
+        }
     } else {
         out.push(c);
     }
@@ -581,5 +585,13 @@ mod tests {
     fn the_output_has_no_control_characters() {
         let output = Value::from("a\x1b]0;x\x07\u{9b}2J\x7f\u{2028}<b>").to_output();
         assert_eq!(output, "\"a\\u001b]0;x\\u0007\\u009b2J\\u007f\\u2028<b>\"\n");
+    }
+
+    #[test]
+    fn the_output_shows_invisible_characters_as_codes() {
+        let value = Value::from("a\u{202e}b\u{2067}\u{200b}👩\u{200d}💻\u{e0041}");
+        let output = value.to_output();
+        assert_eq!(output, "\"a\\u202eb\\u2067\\u200b👩\\u200d💻\\udb40\\udc41\"\n");
+        assert_eq!(parse(&output).unwrap(), value);
     }
 }

@@ -10,7 +10,7 @@ description: Control the tabs and tab groups of a Chrome browser with the marsha
 
 ## The program
 
-This skill only describes the program, and it needs `marshal` v0.0.3 or later on the computer that has the browser.
+This skill only describes the program, and it needs `marshal` v0.0.4 or later on the computer that has the browser.
 `marshal --version` prints the version. The skill can be updated without the program, so compare them before the first use in a session.
 
 - **`marshal` is not found:** tell the user, and give the line from <https://github.com/kLkA/marshal#installation>. It downloads the

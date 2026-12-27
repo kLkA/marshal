@@ -554,3 +554,42 @@ fn no_control_character_reaches_the_terminal() {
     assert!(got.stdout.lines().all(|line| line.matches('\t').count() == 3), "{got:?}");
     assert_eq!(tabs[0].text("title"), Ok(EVIL.into()));
 }
+
+/// A person reads these lines before `--yes`. No page may make its line look like the one of another tab.
+#[test]
+fn no_invisible_character_hides_a_tab() {
+    let hidden = ["\u{202e}", "\u{2067}", "\u{200b}", "\u{200d}", "\u{feff}"];
+    let text = hidden.concat();
+    let shown = r"\u202e\u2067\u200b\u200d\ufeff";
+    let url = format!("https://example.com/{text}moc");
+    let tab = Tab { id: 1, window_id: 1, group_id: 5, url: url.clone(), title: text.clone(), ..Default::default() };
+    let title = format!("👩\u{200d}💻{text}x");
+    let groups = vec![Group { id: 5, window_id: 1, title: title.clone(), color: "blue".into() }];
+    let browser = FakeBrowser::new("aaaa", &State { tabs: vec![tab], groups, last_window_id: 1 }).named(&text);
+    let transport = FakeTransport::only(&browser);
+
+    let (group, address) = (format!("👩\u{200d}💻{shown}x"), format!("https://example.com/{shown}moc"));
+    let list = run(&transport, "", &["close", "--match", "example.com/**", "--dry-run"]);
+    assert_eq!(list.stdout, format!("close\t1\t{group}\t{address}\nclosed 1 (dry run)\n"));
+    assert_eq!(run(&transport, "", &["tabs"]).stdout, format!("1\t1\t{group}\t{address}\n"));
+    let refused = run(&transport, "protected: [\"👩\"]", &["close", "1"]);
+    assert!(refused.stderr.contains(&format!("\"{group}\"")), "{refused:?}");
+
+    let rules = format!("groups:\n  - {{name: \"{text}\", match: [\"{text}://\"]}}\n");
+    for args in [&["groups"][..], &["profiles"], &["doctor"], &["sync"], &["tabs", "--json"], &["groups", "--json"]] {
+        let got = run(&transport, &rules, args);
+        let output = (got.stdout + &got.stderr).replace("👩\u{200d}💻", "");
+        assert!(!hidden.iter().any(|c| output.contains(c)), "{args:?}: {output:?}");
+        assert!(output.contains(r"\u202e"), "{args:?}: {output:?}");
+    }
+    let Value::List(tabs) = json_of(&run(&transport, "", &["tabs", "--json"])) else { panic!("a list is expected") };
+    assert_eq!((tabs[0].text("title"), tabs[0].text("url")), (Ok(text), Ok(url)));
+}
+
+/// The name of a profile with an end of a line must not add a line to the report.
+#[test]
+fn a_name_adds_no_line_to_the_report_of_the_doctor() {
+    let browser = FakeBrowser::new("aaaa", &State::default()).named("a\nok       rules file: b");
+    let got = run(&FakeTransport::only(&browser), "", &["doctor"]);
+    assert_eq!(got.stdout.lines().filter(|line| line.starts_with("ok       rules file")).count(), 1, "{got:?}");
+}

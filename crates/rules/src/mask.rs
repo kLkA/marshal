@@ -22,18 +22,44 @@ impl Mask {
 }
 
 pub fn match_mask(mask: &str, url: &str) -> bool {
-    let Some(mut target) = url_segments(url) else {
-        return false;
-    };
-    let mut segments = mask.split('/');
-    let host = segments.next().unwrap_or_default();
-    if !host.contains(':') {
-        let end = target[0].iter().position(|b| *b == b':').unwrap_or(target[0].len());
-        target[0].truncate(end);
+    Page::parse(url).is_some_and(|page| Pattern::new(mask).fits(&page))
+}
+
+/// A checked mask, split and decoded once for many pages.
+pub struct Pattern {
+    has_port: bool,
+    segments: Vec<Vec<u8>>,
+}
+
+impl Pattern {
+    pub fn new(mask: &str) -> Self {
+        let mut parts = mask.split('/');
+        let host = parts.next().unwrap_or_default();
+        let mut segments = vec![host.as_bytes().to_vec()];
+        segments.extend(parts.map(decode_mask));
+        Pattern { has_port: host.contains(':'), segments }
     }
-    let mut pattern = vec![host.as_bytes().to_vec()];
-    pattern.extend(segments.map(decode_mask));
-    match_segments(&pattern, &target)
+
+    pub fn fits(&self, page: &Page) -> bool {
+        match_segments(&self.segments, if self.has_port { &page.with_port } else { &page.without_port })
+    }
+}
+
+/// The host and the decoded segments of the path of a URL, split once for many masks.
+pub struct Page {
+    with_port: Vec<Vec<u8>>,
+    without_port: Vec<Vec<u8>>,
+}
+
+impl Page {
+    /// An address without a host fits no mask.
+    pub fn parse(url: &str) -> Option<Self> {
+        let with_port = url_segments(url)?;
+        let mut without_port = with_port.clone();
+        let end = with_port[0].iter().position(|b| *b == b':').unwrap_or(with_port[0].len());
+        without_port[0].truncate(end);
+        Some(Page { with_port, without_port })
+    }
 }
 
 fn url_segments(text: &str) -> Option<Vec<Vec<u8>>> {

@@ -24,7 +24,8 @@ permissions and no content scripts, and the host accepts only the operations `he
   who made the extension: another unpacked extension with the same key gets the same id.
 - The manifest of the extension names no extension and no web page that may send it a message, and its content security
   policy forbids every connection to the network. A test holds the list of permissions and these two rules.
-- Titles, names and addresses are printed without control characters, so a page cannot control the terminal with its title.
+- Titles, names and addresses are printed with codes such as `\u202e` in place of control characters, direction marks and
+  other invisible characters, so a page cannot control the terminal or make its line look like another tab.
 - Nothing listens on a network port.
 
 ## Why there is no token

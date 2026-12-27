@@ -40,7 +40,7 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "marshal"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "libc",
  "marshal-cli",
@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "marshal-cli"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "marshal-client",
  "marshal-protocol",
@@ -65,7 +65,7 @@ dependencies = [
 
 [[package]]
 name = "marshal-client"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "marshal-protocol",
  "marshal-rules",
@@ -74,7 +74,7 @@ dependencies = [
 
 [[package]]
 name = "marshal-host"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "marshal-client",
  "marshal-protocol",
@@ -83,14 +83,14 @@ dependencies = [
 
 [[package]]
 name = "marshal-protocol"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "marshal-rules"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "marshal-protocol",
  "marshal-testing",
@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "marshal-setup"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "marshal-client",
  "marshal-protocol",
@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "marshal-testing"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "marshal-client",
  "marshal-protocol",

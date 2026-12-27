@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.0.4 - 2026-12-27
+
+A security fix. Please update.
+
+- **A page could hide behind invisible characters.** Up to 0.0.3 only control characters were shown as codes. Direction marks such as
+  U+202E, zero-width characters and other invisible ones in the name of a group, an address or the name of a profile went to the terminal
+  as they were. So a tab could look like another one, also in the list of `close --match --dry-run` that you read before `--yes`. Now each
+  of them is shown as `\u202e` and so on. The joiner and the picture sign stay inside an emoji. Some languages use such characters inside
+  words, and there the text shows the code too.
+- `--json` writes these characters as codes. The value stays exactly the same.
+- `doctor` indents the second and later lines of a message, so the name of a profile cannot add a check to the report.
+- `sync` with many tabs and many rules is much faster: each address is compared with each mask only once.
+- To update: run the line of the [installation](README.md#installation), then `marshal install`, and click the reload button of `marshal` in
+  `chrome://extensions`.
+
 ## 0.0.3 - 2026-12-27
 
 The program is written in Rust now. The commands, flags, exit codes, the rules file, the folders and the protocol stay the same,

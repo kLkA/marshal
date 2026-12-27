@@ -50,7 +50,7 @@ installed, this needs `--force`, and the browser then starts `target/fast/marsha
 - Write a line in `CHANGELOG.md`, with the step to do when users must do something.
 - The version stands in `Cargo.toml`. A test names the other files that must follow. The plugin of the
   AI agents is updated only when the version changes.
-- A tag such as `v0.0.3` starts the workflow `release`: it builds the four programs, and makes the release with the archives, `checksums.txt` and
+- A tag such as `v0.0.4` starts the workflow `release`: it builds the four programs, and makes the release with the archives, `checksums.txt` and
   the entry of the changelog.
 - A dependency needs a reason: each one makes the build longer, and its license belongs into `THIRD_PARTY_LICENSES`. No crate uses procedural macros or async code.
 - Use invented data only: `example.com` addresses, no real URLs, names or paths.

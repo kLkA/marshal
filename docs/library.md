@@ -5,8 +5,8 @@ and the guard of the protected groups. Both come from the repository:
 
 ```toml
 [dependencies]
-marshal-client = { git = "https://github.com/kLkA/marshal", tag = "v0.0.3" }
-marshal-rules = { git = "https://github.com/kLkA/marshal", tag = "v0.0.3" }
+marshal-client = { git = "https://github.com/kLkA/marshal", tag = "v0.0.4" }
+marshal-rules = { git = "https://github.com/kLkA/marshal", tag = "v0.0.4" }
 ```
 
 This program prints the plan of a rules file and applies it:

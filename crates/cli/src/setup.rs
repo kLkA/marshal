@@ -98,7 +98,9 @@ pub fn doctor(call: &mut Call) -> Result<(), Failure> {
         call.out = format!("marshal {version}, protocol {VERSION}, {}\n", clean(&program));
         for check in &checks {
             let mark = if check.ok { "ok     " } else { "problem" };
-            call.out += &format!("{mark}  {}: {}\n", check.name, clean_lines(&check.detail));
+            // A detail can have several lines. The later ones are indented, so none looks like a check of its own.
+            let detail = clean_lines(&check.detail).replace('\n', "\n         ");
+            call.out += &format!("{mark}  {}: {detail}\n", check.name);
             if !check.next.is_empty() {
                 call.out += &format!("         next: {}\n", clean(&check.next));
             }

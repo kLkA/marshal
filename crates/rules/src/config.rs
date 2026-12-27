@@ -1,4 +1,4 @@
-use crate::mask::{clean_mask, match_mask};
+use crate::mask::{clean_mask, Page, Pattern};
 use crate::yaml::{self, Mistakes, Node};
 use marshal_protocol::text::{os_error, quote};
 use marshal_protocol::Error;
@@ -127,12 +127,29 @@ impl Config {
     }
 
     pub(crate) fn matching(&self, url: &str) -> Option<usize> {
-        self.groups.iter().position(|group| group.masks.iter().any(|mask| match_mask(mask, url)))
+        self.patterns().matching(url)
+    }
+
+    /// Prepares the masks for many URLs.
+    pub(crate) fn patterns(&self) -> Patterns {
+        let of_group = |group: &GroupRule| group.masks.iter().map(|mask| Pattern::new(mask)).collect();
+        Patterns(self.groups.iter().map(of_group).collect())
     }
 
     /// Returns the position of the rule for the group with this title.
     pub(crate) fn rule_named(&self, title: &str) -> Option<usize> {
         self.groups.iter().position(|group| group.name == title)
+    }
+}
+
+/// The masks of each rule.
+pub(crate) struct Patterns(Vec<Vec<Pattern>>);
+
+impl Patterns {
+    /// Returns the position of the first rule that matches the URL.
+    pub(crate) fn matching(&self, url: &str) -> Option<usize> {
+        let page = Page::parse(url)?;
+        self.0.iter().position(|masks| masks.iter().any(|mask| mask.fits(&page)))
     }
 }
 

@@ -5,7 +5,7 @@ use marshal_rules::{build, sync, Config, GroupRule, Guard, Protection, Summary};
 use marshal_testing::{soon, Random};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 const PR: &str = "https://code.example.com/a/b/pull/1";
 const CI1: &str = "https://code.example.com/a/b/actions/runs/1";
@@ -489,4 +489,38 @@ fn the_guard_sends_nothing_when_one_step_is_refused() {
     assert!(matches!(refused, Err(Error::Protected { .. })) && browser.applied.borrow().is_empty());
     guard.apply(&[Step::close(&[1])], soon()).unwrap();
     assert_eq!(browser.applied.borrow().len(), 1);
+}
+
+/// The addresses of the pages and the masks are both foreign text. The worst case must not hold up a command.
+#[test]
+fn many_tabs_and_many_stars_are_fast() {
+    const TABS: i64 = 10_000;
+    const RULES: usize = 200;
+    // Only the last segment decides, so no mask can stop early.
+    let stars = "**/a*a*a*a*b/".repeat(4);
+    let rule = |number: usize| GroupRule {
+        name: format!("rule {number}"),
+        color: "blue".into(),
+        masks: vec![format!("example.com/{stars}**/*a*a*{number:03}")],
+    };
+    let config =
+        Config { protected: vec!["keep:".into()], groups: (0..RULES).map(rule).collect(), ..Default::default() };
+    let long = "aaaaaaaaaaaaaaab/".repeat(8);
+    let url = |id: i64| format!("https://example.com/{long}{id}/aa{:03}", id * 7919 % (RULES as i64 + 50));
+    let mut tabs: Vec<Tab> = (1..=TABS).map(|id| tab(id, &url(id))).collect();
+    tabs[5000].group_id = 7;
+    for (index, tab) in tabs.iter_mut().enumerate() {
+        // Every second tab stands in another window, so the plan has thousands of moves.
+        (tab.window_id, tab.index) = (1 + index as i64 % 2, index as i64);
+    }
+    let groups = vec![Group { id: 7, window_id: 1, title: "keep: x".into(), color: "grey".into() }];
+    let state = State { tabs, groups, last_window_id: 1 };
+
+    let start = Instant::now();
+    let plan = build(&state, &config);
+    let planned = start.elapsed();
+    config.check(&state, &plan.steps).unwrap();
+    println!("{} steps, planned in {planned:?}, checked in {:?}", plan.steps.len(), start.elapsed() - planned);
+    assert!(plan.summary.grouped > 4000, "{}", plan.summary);
+    assert!(start.elapsed() < Duration::from_secs(20), "{:?}", start.elapsed());
 }

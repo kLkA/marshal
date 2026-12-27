@@ -1,3 +1,4 @@
+use crate::config::Patterns;
 use crate::strip::Strip;
 use crate::{Config, Protection};
 use marshal_protocol::{kind, Browser, Error, State, Step, Tab, NO_GROUP};
@@ -242,8 +243,9 @@ impl<'a> Planner<'a> {
                 }
             }
         }
+        let patterns = self.config.patterns();
         for id in self.window_ids() {
-            self.group_window(id);
+            self.group_window(id, &patterns);
         }
         self.before_order = self.plan.steps.len();
 
@@ -270,9 +272,12 @@ impl<'a> Planner<'a> {
         self.strip.window(window_id).iter().filter(is_free).map(|tab| tab.id).collect()
     }
 
-    fn group_window(&mut self, window_id: i64) {
+    fn group_window(&mut self, window_id: i64, patterns: &Patterns) {
+        // A step for one rule never changes the rule of a tab, so each tab is compared with the masks only once.
+        let free = self.strip.window(window_id).iter().filter(|tab| !tab.pinned && !self.is_protected(tab));
+        let rules: HashMap<i64, usize> = free.filter_map(|tab| Some((tab.id, self.rule_for(tab, patterns)?))).collect();
         for (rule, group) in self.config.groups.iter().enumerate() {
-            let is_member = |tab: &&Tab| !tab.pinned && !self.is_protected(tab) && self.rule_for(tab) == Some(rule);
+            let is_member = |tab: &&Tab| rules.get(&tab.id) == Some(&rule);
             let members: Vec<(i64, i64)> =
                 self.strip.window(window_id).iter().filter(is_member).map(|tab| (tab.id, tab.group_id)).collect();
             let has_name = |group_id: i64| group_id != NO_GROUP && self.strip.title(group_id) == group.name;
@@ -292,8 +297,8 @@ impl<'a> Planner<'a> {
         }
     }
 
-    fn rule_for(&self, tab: &Tab) -> Option<usize> {
-        self.config.matching(&tab.url).or_else(|| self.config.rule_named(self.strip.title(tab.group_id)))
+    fn rule_for(&self, tab: &Tab, patterns: &Patterns) -> Option<usize> {
+        patterns.matching(&tab.url).or_else(|| self.config.rule_named(self.strip.title(tab.group_id)))
     }
 
     fn blocks(&self, window_id: i64) -> Blocks {
@@ -324,9 +329,10 @@ impl<'a> Planner<'a> {
     /// Returns the blocks in the wanted order: the groups of the rules, other groups, single tabs.
     fn free_blocks(&self, window_id: i64) -> Vec<Block> {
         let mut free = self.blocks(window_id).free;
+        let joined: HashMap<i64, usize> = self.joined.iter().enumerate().map(|(place, id)| (*id, place)).collect();
         for block in &mut free {
             // `None` comes first: a tab that joins goes to the end.
-            block.tabs.sort_by_key(|id| self.joined.iter().position(|joined| joined == id));
+            block.tabs.sort_by_key(|id| joined.get(id).copied());
         }
         let others = self.config.groups.len();
         free.sort_by_key(|block| match block.group_id {

@@ -36,10 +36,11 @@ jobs:
     needs: check
     strategy:
       matrix:
-        # Each program is built and started on its own kind of computer. install.sh asks for these names, also the
-        # install.sh of older versions, so they never change.
+        # install.sh asks for these names, also the install.sh of older versions, so they never change. Each program is
+        # built and started on its own kind of computer, except darwin-arm64: GitHub often has no free macos-26 with Apple
+        # Silicon and then cancels the job, so the release would never end. The Intel Mac builds that program too.
         include:
-          - { name: darwin-arm64, target: aarch64-apple-darwin, os: macos-26 }
+          - { name: darwin-arm64, target: aarch64-apple-darwin, os: macos-26-intel }
           - { name: darwin-amd64, target: x86_64-apple-darwin, os: macos-26-intel }
           - { name: linux-amd64, target: x86_64-unknown-linux-musl, os: ubuntu-26.04 }
           - { name: linux-arm64, target: aarch64-unknown-linux-musl, os: ubuntu-26.04-arm }
@@ -57,7 +58,12 @@ jobs:
         run: |
           headers=$(readelf --program-headers "target/$TARGET/release/marshal")
           if grep INTERP <<< "$headers"; then exit 1; fi
+      # An Intel Mac cannot start a program for Apple Silicon.
+      - name: The program is for Apple Silicon
+        if: matrix.name == 'darwin-arm64'
+        run: test "$(lipo -archs "target/$TARGET/release/marshal")" = arm64
       - name: The program starts and knows its version
+        if: matrix.name != 'darwin-arm64'
         run: |
           answer=$("target/$TARGET/release/marshal" version)
           echo "$answer"

@@ -7,6 +7,7 @@ pub mod json;
 pub mod lock;
 mod messages;
 mod sockets;
+mod tables;
 pub mod text;
 
 pub use error::{Error, Part, Profile, StepError};
