@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+default-members = ["crates/marshal"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+license = "MIT"
+repository = "https://github.com/kLkA/marshal"
+publish = false
+
+[workspace.dependencies]
+libc = "0.2"
+# Without the default feature it has no decoder for old encodings. A rules file is UTF-8.
+yaml-rust2 = { version = "0.10", default-features = false }
+marshal-protocol = { path = "crates/protocol" }
+marshal-client = { path = "crates/client" }
+marshal-rules = { path = "crates/rules" }
+marshal-host = { path = "crates/host" }
+marshal-setup = { path = "crates/setup" }
+marshal-cli = { path = "crates/cli" }
+marshal-testing = { path = "crates/testing" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[profile.dev]
+opt-level = 1
+lto = "off"
+debug = "line-tables-only"
+
+# A quick program for daily use: make fast.
+[profile.fast]
+inherits = "release"
+incremental = true
+codegen-units = 256
+opt-level = 1
+lto = "off"
+debug = 0
+strip = "none"
+
+[profile.fast.package."*"]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = "symbols"

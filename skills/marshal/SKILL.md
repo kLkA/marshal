@@ -10,11 +10,11 @@ description: Control the tabs and tab groups of a Chrome browser with the marsha
 
 ## The program
 
-This skill only describes the program, and it needs `marshal` v0.0.2 or later on the computer that has the browser.
+This skill only describes the program, and it needs `marshal` v0.1.0 or later on the computer that has the browser.
 `marshal --version` prints the version. The skill can be updated without the program, so compare them before the first use in a session.
 
 - **`marshal` is not found:** tell the user, and give the line from <https://github.com/kLkA/marshal#install>. It downloads the
-  program, checks its SHA-256 and puts it into `~/.local/bin`. The same page says how to read the script first and how to build with Go.
+  program, checks its SHA-256 and puts it into `~/.local/bin`. The same page says how to read the script first and how to build with Rust.
 
   ```sh
   curl -fsSL https://raw.githubusercontent.com/kLkA/marshal/main/install.sh | sh

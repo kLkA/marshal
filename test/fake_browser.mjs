@@ -1,5 +1,5 @@
 // A fake of chrome.tabs, chrome.tabGroups and chrome.windows. It is written from the behaviour of a real
-// browser, apart from the model in internal/strip. strip_cases.json is the common test of both.
+// browser, apart from the model in crates/rules/src/strip.rs. strip_cases.json is the common test of both.
 const NO_GROUP = -1;
 
 export class FakeBrowser {

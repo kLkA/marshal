@@ -1,11 +1,20 @@
-.PHONY: build test test-extension
+.PHONY: build fast check test lint test-extension
 
 build:
-	go build -o bin/marshal ./cmd/marshal
+	cargo build --release --locked
+
+fast:
+	cargo build --profile fast --locked
+
+check:
+	cargo check --workspace --all-targets --locked
 
 test:
-	go vet ./...
-	go test -race ./...
+	cargo test --workspace --locked
+
+lint:
+	cargo fmt --all --check
+	cargo clippy --workspace --all-targets --locked -- -D warnings
 
 test-extension:
 	node --test --test-timeout=30000 test/background.test.mjs test/strip_cases.test.mjs

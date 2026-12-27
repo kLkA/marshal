@@ -4,7 +4,6 @@
 
 [![test](https://github.com/kLkA/marshal/actions/workflows/test.yml/badge.svg)](https://github.com/kLkA/marshal/actions/workflows/test.yml)
 [![release](https://img.shields.io/github/v/release/kLkA/marshal)](https://github.com/kLkA/marshal/releases)
-[![Go reference](https://pkg.go.dev/badge/github.com/klka/marshal.svg)](https://pkg.go.dev/github.com/klka/marshal)
 [![license](https://img.shields.io/github/license/kLkA/marshal)](LICENSE)
 
 ![A tab strip before and after marshal sync](docs/sync.svg)
@@ -39,7 +38,7 @@ A marshal puts everybody in the right place; this one does it with tabs. It send
 - Chrome, Chrome Beta, Chromium, Brave, Edge or Vivaldi, based on Chromium 120 or later. The full way is
   tested with Chrome for Testing on macOS. The other browsers use the same extension interface, and only the
   folders of the installation are tested for them.
-- An arm64 or x86_64 processor for the ready programs. On another one, [build the program with Go](#build-with-go).
+- An arm64 or x86_64 processor for the ready programs. On another one, [build the program with Rust](#build-with-rust).
 
 ## Install
 
@@ -60,9 +59,9 @@ An AI coding agent can lead you through these steps, see [Plugin for Claude Code
    sh install-marshal.sh
    ```
 
-   When `~/.local/bin` is not in your `PATH`, the script prints the line to add. `MARSHAL_VERSION=0.0.2` before `sh` takes this
+   When `~/.local/bin` is not in your `PATH`, the script prints the line to add. `MARSHAL_VERSION=0.1.0` before `sh` takes this
    version, and `MARSHAL_INSTALL_DIR=/full/path` takes another folder. The browser remembers the path of the program, so
-   take a folder that stays. You can also [build the program with Go](#build-with-go).
+   take a folder that stays. You can also [build the program with Rust](#build-with-rust).
 
 2. Start your browser at least once, so that it has a profile. Then write the extension to a folder and register the
    program in your browsers.
@@ -87,7 +86,7 @@ An AI coding agent can lead you through these steps, see [Plugin for Claude Code
 
    ```console
    $ marshal doctor
-   marshal v0.0.2, protocol 2, /home/ada/.local/bin/marshal
+   marshal v0.1.0, protocol 2, /home/ada/.local/bin/marshal
    ok       extension files: /home/ada/.config/marshal/extension
    ok       registered in chrome: /home/ada/.config/google-chrome/NativeMessagingHosts/io.github.klka.marshal.json
    ok       connected profile: 5f0c2d9a71b3e846 (Google Chrome, id 5f0c2d9a71b3e846)
@@ -124,24 +123,18 @@ nothing and exits with 1. `install --force` replaces it. The folders are in `~/L
 
 [Browsers](docs/browsers.md) has the names and the folders.
 
-### Build with Go
+### Build with Rust
 
-You need Git and Go 1.27. Go from 1.21 on gets the right version by itself. This replaces step 1. Build into a folder that stays,
-because the browser remembers the path of the program.
+You need Git, a C compiler for the linker, and Rust 1.86 or later. This replaces step 1.
 
 ```sh
-git clone https://github.com/kLkA/marshal.git
-mkdir -p ~/.local/bin
-go build -C marshal -o ~/.local/bin/marshal ./cmd/marshal
-export PATH="$HOME/.local/bin:$PATH"
+cargo install --git https://github.com/kLkA/marshal marshal
 marshal version
 ```
 
-The `export` line counts for this terminal only. Put it into `~/.zshrc` or `~/.bashrc` when a new terminal does not
-find `marshal`.
-
-`go install github.com/klka/marshal/cmd/marshal@latest` works too. Write the path in lower case, as here. It puts the
-program into `~/go/bin`, which must be in your `PATH`.
+It puts the program into `~/.cargo/bin`, which must be in your `PATH`. `--tag v0.1.0` takes this version, and without it you get the
+newest state of the code. The browser remembers the path of the program: after a change from another folder, run
+`marshal install --force`.
 
 ## Plugin for Claude Code and Codex
 
@@ -172,8 +165,8 @@ follow the published format; they were not tried in Codex yet.
 
 ## Update
 
-1. Run the line of the [installation](#install) again. It replaces the program in one step. With Go: `git pull` in the folder of
-   the clone, then the same `go build`.
+1. Run the line of the [installation](#install) again. It replaces the program in one step. With Rust: the same
+   `cargo install` again.
 2. `marshal install`
 3. Open `chrome://extensions` and click the reload button of `marshal`, in each profile.
 
@@ -270,10 +263,11 @@ at the result of `marshal sync --dry-run` first.
 Every command has `--json`, and the exit code says what to do. [Commands](docs/commands.md#scripts-and-agents) shows the JSON.
 [`skills/marshal/SKILL.md`](skills/marshal/SKILL.md) is an optional instruction file for AI agents.
 
-## Go library
+## Rust library
 
-The package `marshal` reads and changes the tabs from a Go program, and `marshal/rules` has the planner of `sync`.
-[Go library](docs/library.md) shows a whole program.
+The crate `marshal-client` reads and changes the tabs from a Rust program, and `marshal-rules` has the planner of `sync`.
+[Rust library](docs/library.md) shows a whole program. The Go package of the versions 0.0.x is gone: it stays available as
+`github.com/klka/marshal@v0.0.2`, and a program in any language can use the commands with `--json`.
 
 ## How it works
 
@@ -332,7 +326,7 @@ groups" and "Communicate with cooperating native applications". An unpacked exte
 
 1. Remove `marshal` in `chrome://extensions` of each profile. The connection of a running browser ends with it.
 2. `marshal uninstall --dry-run` shows the files, `marshal uninstall` removes them. The rules file stays.
-3. Delete the program with `rm ~/.local/bin/marshal`, and `~/.config/marshal` with your rules when you do not
+3. Delete the program with `rm ~/.local/bin/marshal`, or with `cargo uninstall marshal` when you built it, and `~/.config/marshal` with your rules when you do not
    need them any more.
 4. The plugin: `claude plugin uninstall marshal@marshal`, then `claude plugin marketplace remove marshal`.
 
@@ -343,7 +337,7 @@ groups" and "Communicate with cooperating native applications". An unpacked exte
 
 ## Versions
 
-The project has the version 0.x: a minor version can change commands, flags, exit codes, JSON and the library, and
+The project has the version 0.x: a minor version can change commands, flags, exit codes, JSON and the Rust library, and
 [CHANGELOG.md](CHANGELOG.md) names each change with the step to do. A patch version changes none of them.
 
 - **JSON:** a new field can come with any version. A field is removed or changes its meaning only with a minor

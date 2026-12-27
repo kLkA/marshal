@@ -6,7 +6,7 @@
 # It downloads the program of a release from GitHub, compares its SHA-256 with checksums.txt of the same release, and
 # puts it into ~/.local/bin. It needs no sudo and changes no other file: no shell file and nothing of a browser.
 #
-#   MARSHAL_VERSION      the version to install, such as 0.0.2; the newest one by default
+#   MARSHAL_VERSION      the version to install, such as 0.1.0; the newest one by default
 #   MARSHAL_INSTALL_DIR  the folder of the program, ~/.local/bin by default. The browser remembers the path of the
 #                        program, so take a folder that stays.
 #
@@ -32,7 +32,7 @@ cleanup() {
 without_program() {
 	fail "there is no program for $1." \
 		"The releases have programs for macOS and Linux, on arm64 and x86_64." \
-		"For another processor, build it with Go: https://github.com/kLkA/marshal#build-with-go"
+		"For another processor, build it with Rust: https://github.com/kLkA/marshal#build-with-rust"
 }
 
 find_target() {

@@ -1,0 +1,24 @@
+[package]
+name = "marshal"
+description = "Control the tabs and tab groups of Chrome from the terminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+libc.workspace = true
+marshal-cli.workspace = true
+marshal-host.workspace = true
+marshal-protocol.workspace = true
+marshal-setup.workspace = true
+
+[dev-dependencies]
+marshal-client.workspace = true
+marshal-rules.workspace = true
+marshal-testing.workspace = true
