@@ -171,12 +171,15 @@ fn one_version() {
         ("extension/manifest.json", field.clone()),
         (".claude-plugin/plugin.json", field.clone()),
         ("plugin.json", field),
-        ("CHANGELOG.md", format!("# Changelog\n\n## {version} - ")),
         ("docs/guide.md", format!("marshal v{version}, protocol ")),
         ("docs/library.md", format!("tag = \"v{version}\"")),
     ] {
         assert!(read_repository(path).contains(&want), "{path} does not have {want:?}");
     }
+    // An entry without a date is not released yet.
+    let changes = read_repository("CHANGELOG.md");
+    let newest = changes.lines().find(|line| line.starts_with("## ") && line.contains(" - 20"));
+    assert!(newest.is_some_and(|line| line.starts_with(&format!("## {version} - "))), "{newest:?} is not {version}");
     assert!(SKILL.contains(&format!("needs `marshal` v{version} or later")));
     for path in [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"] {
         assert!(!read_repository(path).contains("\"version\""), "{path} has a version of its own");

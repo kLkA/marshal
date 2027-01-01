@@ -398,8 +398,7 @@ fn a_wrong_command_line_changes_nothing() {
     let page = "https://example.com";
     let browser = demo();
     for args in [
-        &[][..],
-        &["unknown"],
+        &["unknown"][..],
         &["tabs", "x"],
         &["tabs", "--nope"],
         &["tabs", "--match", page],
@@ -503,7 +502,9 @@ fn the_help_stands_in_every_place() {
         got.stdout.lines().map(without_path).collect::<Vec<_>>()
     };
     let whole = help(&["--help"]);
-    assert_eq!((&help(&["help", "--help"]), &help(&["help"])), (&whole, &whole));
+    for args in [&["help", "--help"][..], &["help"], &[]] {
+        assert_eq!(help(args), whole, "{args:?}");
+    }
     for command in command_names() {
         assert!(whole.iter().any(|line| line.starts_with(&format!("  {command} "))), "{command}");
         let want = help(&[command, "--help"]);

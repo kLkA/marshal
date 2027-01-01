@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Changed exit code.** `marshal` without a command prints the help on the standard output and ends with 0. Before, it printed the help on the
+  standard error and ended with 2. A script that calls `marshal` with an empty variable no longer gets an error.
+
 ## 0.0.5 - 2026-12-27
 
 - **`sync` closes a duplicate in another window.** When a tab without a group and a tab of the window with the most tabs show the same page

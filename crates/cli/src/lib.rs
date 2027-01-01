@@ -95,19 +95,15 @@ struct Call<'a> {
 impl App<'_> {
     /// Executes one command.
     pub fn run(&self, args: &[String]) -> Answer {
-        let print_help = |code| {
-            let text = help::overview(&self.rules_path);
-            let (stdout, stderr) = if code == exit::OK { (text, String::new()) } else { (String::new(), text) };
-            Answer { code, stdout, stderr }
-        };
+        let print_help = || Answer { stdout: help::overview(&self.rules_path), ..Default::default() };
         let Some((mut name, mut rest)) = args.split_first().map(|(name, rest)| (name.as_str(), rest)) else {
-            return print_help(exit::USAGE);
+            return print_help();
         };
         let help = ["--help".to_string()];
         if name == "help" || HELP_WORDS.contains(&name) {
             match rest.first() {
                 Some(command) if !command.starts_with('-') => (name, rest) = (command, &help),
-                _ => return print_help(exit::OK),
+                _ => return print_help(),
             }
         }
         if name == "--version" || name == "-version" {

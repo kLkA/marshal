@@ -36,7 +36,7 @@ eval "$(marshal completion bash)"
 
 | Exit code | Meaning |
 |---|---|
-| 0 | success |
+| 0 | success; a call without a command prints the help |
 | 1 | failure: an unknown tab, a wrong rules file, another version, a problem found by `doctor`, or the browser refused a step or did not answer in 30 seconds |
 | 2 | the command line is wrong |
 | 3 | the command would touch a protected group; nothing was changed |
