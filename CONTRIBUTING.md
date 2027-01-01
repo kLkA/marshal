@@ -16,7 +16,8 @@ make test-extension   # the extension with a fake browser interface
 test/install_test.sh  # install.sh, with a server on your computer that plays GitHub; needs python3
 ```
 
-CI also runs `cargo audit`, which looks for known weaknesses in the dependencies.
+CI also runs `cargo audit`, which looks for known weaknesses in the dependencies, and `gitleaks`, which looks for secrets in
+every commit.
 
 These tests use scratch folders and a fake browser. They never touch your browser or your configuration.
 
